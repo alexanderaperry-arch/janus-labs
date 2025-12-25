@@ -15,7 +15,7 @@ def test_full_bundle_generation():
     3. Leaky sandbox (agent writes outside designated paths)
     4. Incomplete capture (tool invocation not in traces)
     """
-    fixture_path = "apps/janus-labs/fixtures/simple-task"
+    fixture_path = "fixtures/simple-task"
     sandbox = Sandbox([fixture_path])
     collector = ArtifactCollector()
 
