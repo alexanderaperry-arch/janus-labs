@@ -28,7 +28,17 @@ def test_cli_compare(tmp_path):
         timestamp="2025-12-25T00:00:00Z",
         headline_score=90.0,
         grade="S",
-        behavior_scores=[],
+        behavior_scores=[
+            BehaviorScore(
+                behavior_id="BHV-1",
+                name="Behavior One",
+                score=90.0,
+                trust_elasticity=90.0,
+                grade="S",
+                passed=True,
+                halted=False,
+            )
+        ],
         governance_flags=GovernanceFlags(
             any_halted=False,
             halted_count=0,
@@ -46,7 +56,17 @@ def test_cli_compare(tmp_path):
         timestamp="2025-12-25T00:00:00Z",
         headline_score=80.0,
         grade="A",
-        behavior_scores=[],
+        behavior_scores=[
+            BehaviorScore(
+                behavior_id="BHV-1",
+                name="Behavior One",
+                score=80.0,
+                trust_elasticity=80.0,
+                grade="A",
+                passed=True,
+                halted=False,
+            )
+        ],
         governance_flags=GovernanceFlags(
             any_halted=False,
             halted_count=0,
@@ -67,6 +87,9 @@ def test_cli_compare(tmp_path):
         baseline = str(baseline_path)
         current = str(current_path)
         threshold = 5.0
+        config = None
+        output = None
+        format = "text"
 
     exit_code = cmd_compare(Args())
     assert exit_code == 1

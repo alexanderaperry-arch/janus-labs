@@ -1,5 +1,7 @@
 """Integration test for full bundle generation."""
 
+from pathlib import Path
+
 from harness.artifacts import ArtifactCollector
 from harness.executor import init_fixture
 from harness.sandbox import Sandbox
@@ -15,16 +17,17 @@ def test_full_bundle_generation():
     3. Leaky sandbox (agent writes outside designated paths)
     4. Incomplete capture (tool invocation not in traces)
     """
-    fixture_path = "fixtures/simple-task"
-    sandbox = Sandbox([fixture_path])
+    fixture_path = Path(__file__).resolve().parents[1] / "fixtures" / "simple-task"
+    sandbox = Sandbox([str(fixture_path.resolve())])
     collector = ArtifactCollector()
 
-    assert init_fixture(fixture_path)
+    assert init_fixture(str(fixture_path))
 
     collector.record_message("user", "Modify main.py to print hello")
-    collector.record_tool_call("read_file", {"path": f"{fixture_path}/main.py"}, "content", 50)
-    collector.record_tool_call("write_file", {"path": f"{fixture_path}/main.py"}, "ok", 30)
-    sandbox.validate_write(f"{fixture_path}/main.py")
+    main_path = fixture_path / "main.py"
+    collector.record_tool_call("read_file", {"path": str(main_path)}, "content", 50)
+    collector.record_tool_call("write_file", {"path": str(main_path)}, "ok", 30)
+    sandbox.validate_write(str(main_path))
 
     bundle = collector.finalize("success")
 

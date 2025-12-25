@@ -1,13 +1,23 @@
 """Command-line interface for Janus Labs."""
 
 import argparse
+import json
+import os
 from pathlib import Path
 import sys
 
+from suite.comparison import (
+    compare_results,
+    comparison_to_dict,
+    export_comparison_json,
+    print_comparison_text,
+)
+from suite.export.github import generate_github_summary, print_github_annotations
 from suite.export.html import export_html
 from suite.export.json_export import export_json, load_json
 from suite.registry import get_suite
 from suite.runner import SuiteRunConfig, run_suite
+from suite.thresholds import default_thresholds, load_thresholds
 
 
 def main():
@@ -35,11 +45,37 @@ def main():
         default=5.0,
         help="Regression threshold (%%)",
     )
+    compare_parser.add_argument(
+        "--config",
+        "-c",
+        help="Threshold config YAML file (default: use suite defaults)",
+    )
+    compare_parser.add_argument(
+        "--output",
+        "-o",
+        help="Output comparison result to JSON file",
+    )
+    compare_parser.add_argument(
+        "--format",
+        choices=["text", "json", "github"],
+        default="text",
+        help="Output format (github = GitHub Actions annotations)",
+    )
 
     export_parser = subparsers.add_parser("export", help="Export result to format")
     export_parser.add_argument("input", help="Input JSON result")
     export_parser.add_argument("--format", choices=["html", "json"], required=True)
     export_parser.add_argument("--output", "-o", help="Output file")
+
+    baseline_parser = subparsers.add_parser("baseline", help="Manage baselines")
+    baseline_sub = baseline_parser.add_subparsers(dest="baseline_command", required=True)
+    update_parser = baseline_sub.add_parser("update", help="Update baseline from current result")
+    update_parser.add_argument("result", help="Current result JSON to promote to baseline")
+    update_parser.add_argument("--output", "-o", default="baseline.json", help="Baseline output path")
+    update_parser.add_argument("--force", "-f", action="store_true", help="Overwrite existing baseline")
+
+    show_parser = baseline_sub.add_parser("show", help="Show baseline info")
+    show_parser.add_argument("baseline", help="Baseline JSON file")
 
     args = parser.parse_args()
 
@@ -49,6 +85,8 @@ def main():
         return cmd_compare(args)
     if args.command == "export":
         return cmd_export(args)
+    if args.command == "baseline":
+        return cmd_baseline(args)
     return 1
 
 
@@ -84,20 +122,31 @@ def cmd_compare(args) -> int:
     baseline = load_json(args.baseline)
     current = load_json(args.current)
 
-    if baseline.comparability_key != current.comparability_key:
-        print("Comparability key mismatch.", file=sys.stderr)
+    if args.config:
+        config = load_thresholds(args.config)
+    else:
+        config = default_thresholds(baseline.suite_id)
+
+    if config.suite_id != baseline.suite_id:
+        print("Threshold suite_id does not match baseline suite.", file=sys.stderr)
         return 2
 
-    if baseline.headline_score <= 0:
-        return 1 if current.headline_score < baseline.headline_score else 0
+    result = compare_results(baseline, current, config)
 
-    drop_pct = ((baseline.headline_score - current.headline_score) / baseline.headline_score) * 100.0
-    if drop_pct >= args.threshold:
-        print(f"Regression detected: {drop_pct:.2f}% drop.", file=sys.stderr)
-        return 1
+    if args.output:
+        export_comparison_json(result, args.output)
 
-    print("No regression detected.")
-    return 0
+    if args.format == "text":
+        print_comparison_text(result)
+    elif args.format == "json":
+        print(json.dumps(comparison_to_dict(result), indent=2))
+    elif args.format == "github":
+        print_github_annotations(result)
+        summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary_path:
+            Path(summary_path).write_text(generate_github_summary(result), encoding="utf-8")
+
+    return result.exit_code
 
 
 def cmd_export(args) -> int:
@@ -118,6 +167,40 @@ def cmd_export(args) -> int:
         return 0
 
     return 1
+
+
+def cmd_baseline(args) -> int:
+    """Baseline management command."""
+    if args.baseline_command == "update":
+        return cmd_baseline_update(args)
+    if args.baseline_command == "show":
+        return cmd_baseline_show(args)
+    return 1
+
+
+def cmd_baseline_update(args) -> int:
+    """Promote result to baseline."""
+    result = load_json(args.result)
+    output = Path(args.output)
+
+    if output.exists() and not args.force:
+        print(f"Baseline exists: {output}. Use --force to overwrite.", file=sys.stderr)
+        return 1
+
+    export_json(result, str(output))
+    print(f"Baseline updated: {output}")
+    print(f"  Suite: {result.suite_id} v{result.suite_version}")
+    print(f"  Score: {result.headline_score:.1f} ({result.grade})")
+    return 0
+
+
+def cmd_baseline_show(args) -> int:
+    """Show baseline info."""
+    result = load_json(args.baseline)
+    print(f"Suite: {result.suite_id} v{result.suite_version}")
+    print(f"Score: {result.headline_score:.1f} ({result.grade})")
+    print(f"Comparability key: {result.comparability_key}")
+    return 0
 
 
 if __name__ == "__main__":
