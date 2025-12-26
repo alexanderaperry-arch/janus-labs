@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import hashlib
 from typing import Callable, Optional
 
+from config.detection import ConfigMetadata
 from gauge.governed_rollout import GovernedRolloutConfig, execute_governed_rollouts
 from gauge.report import generate_benchmark_report, extract_governance_flags
 from suite.definition import BenchmarkSuite
@@ -16,6 +17,7 @@ class SuiteRunConfig:
     suite: BenchmarkSuite
     target_dir: str = "."
     seed: Optional[int] = 42
+    config_metadata: Optional[ConfigMetadata] = None
 
 
 def _coerce_score(value: float) -> tuple[float, float]:
@@ -99,6 +101,7 @@ def run_suite(
         behavior_results=behavior_reports,
         config_fingerprint=_suite_fingerprint(config.suite, config.seed),
         duration_ms=total_duration_ms,
+        config_metadata=config.config_metadata,
     )
 
 

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import sys
 
+from config.detection import detect_config
 from suite.comparison import (
     compare_results,
     comparison_to_dict,
@@ -103,7 +104,8 @@ def cmd_run(args) -> int:
         print(f"Unknown suite: {args.suite}", file=sys.stderr)
         return 1
 
-    config = SuiteRunConfig(suite=suite)
+    config_metadata = detect_config(Path.cwd())
+    config = SuiteRunConfig(suite=suite, config_metadata=config_metadata)
     result = run_suite(config, _default_execute_fn)
 
     output_path = Path(args.output)

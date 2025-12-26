@@ -2,8 +2,9 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Dict, List
+from typing import Dict, List, Optional
 
+from config.detection import ConfigMetadata
 from gauge.report import BenchmarkReport
 from gauge.trust_elasticity import TrustElasticityMetric
 from suite.definition import BenchmarkSuite
@@ -44,6 +45,7 @@ class SuiteResult:
     comparability_key: str
     total_rollouts: int
     total_duration_ms: int
+    config_metadata: Optional[ConfigMetadata] = None
 
 
 def _calculate_foundation_check_rate(reports: List[BenchmarkReport]) -> float:
@@ -69,6 +71,7 @@ def generate_suite_result(
     behavior_results: Dict[str, BenchmarkReport],
     config_fingerprint: str,
     duration_ms: int,
+    config_metadata: Optional[ConfigMetadata] = None,
 ) -> SuiteResult:
     """Generate SuiteResult from individual behavior reports."""
     behavior_scores: List[BehaviorScore] = []
@@ -126,4 +129,5 @@ def generate_suite_result(
         comparability_key=suite.comparability_key,
         total_rollouts=total_rollouts,
         total_duration_ms=duration_ms,
+        config_metadata=config_metadata,
     )

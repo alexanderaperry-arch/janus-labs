@@ -1,5 +1,6 @@
 """HTML export for SuiteResult."""
 
+from html import escape
 from pathlib import Path
 
 from suite.result import SuiteResult
@@ -33,6 +34,17 @@ def export_html(result: SuiteResult, output_path: str) -> str:
     )
 
     halted_behaviors = ", ".join(result.governance_flags.halted_behaviors) or "none"
+    config_badge = ""
+    if result.config_metadata:
+        if result.config_metadata.config_source == "custom":
+            files = ", ".join(result.config_metadata.config_files)
+            config_badge = (
+                '<span class="badge badge-custom" '
+                f'title="Custom config: {escape(files, quote=True)}">'
+                "&#9881;&#65039; Custom</span>"
+            )
+        else:
+            config_badge = '<span class="badge badge-default">&#128230; Default</span>'
 
     html = f"""<!doctype html>
 <html lang="en">
@@ -86,11 +98,27 @@ def export_html(result: SuiteResult, output_path: str) -> str:
     .muted {{
       color: #9aa3b2;
     }}
+    .badge {{
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-left: 8px;
+    }}
+    .badge-custom {{
+      background: #0d9488;
+      color: white;
+    }}
+    .badge-default {{
+      background: #6b7280;
+      color: white;
+    }}
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>{result.suite_id} ({result.suite_version})</h1>
+    <h1>{result.suite_id} ({result.suite_version}) {config_badge}</h1>
     <div class="headline">{result.headline_score:.1f}</div>
     <div class="grade">Grade {result.grade}</div>
     <div class="muted">Comparability key: {result.comparability_key}</div>
