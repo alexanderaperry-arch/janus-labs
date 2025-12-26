@@ -176,8 +176,10 @@ Full governance integration is available when running within the [AoP framework]
 
 ## Requirements
 
-- Python 3.12+ (Phoenix compatibility)
+- Python 3.12–3.13 (recommended)
 - Dependencies: DeepEval, GitPython, PyYAML, Pydantic
+
+> **Note:** Python 3.14+ may show `arize-phoenix` installation warnings. Core functionality works without Phoenix—it's optional for behavior discovery telemetry.
 
 ## Third-Party Licenses
 
