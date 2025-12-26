@@ -156,7 +156,7 @@ janus-labs/
 ├── harness/       # Test execution sandbox
 ├── probe/         # Behavior discovery (Phoenix integration)
 ├── suite/         # Suite definitions + exporters
-└── tests/         # Test suite (54 tests)
+└── tests/         # Test suite (67 tests)
 ```
 
 ## Integration
