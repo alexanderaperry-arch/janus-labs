@@ -102,3 +102,39 @@ def infer_confidence(text: str) -> Tuple[float, str]:
     """
     _ = text
     return (0.7, "moderate")
+
+
+# In-memory storage for standalone operation
+_memory_store: dict = {}
+
+
+def read_tier(tier: str, target_dir: str = ".") -> dict:
+    """
+    Stub memory tier reader - uses in-memory storage.
+
+    Args:
+        tier: Memory tier name (e.g., "governance")
+        target_dir: Target directory (ignored in stub)
+
+    Returns:
+        Stored data for the tier, or empty dict
+    """
+    _ = target_dir
+    return _memory_store.get(tier, {})
+
+
+def write_tier(tier: str, data: dict, target_dir: str = ".") -> Tuple[bool, List[str]]:
+    """
+    Stub memory tier writer - uses in-memory storage.
+
+    Args:
+        tier: Memory tier name (e.g., "governance")
+        data: Data to store
+        target_dir: Target directory (ignored in stub)
+
+    Returns:
+        Tuple of (success, error_list)
+    """
+    _ = target_dir
+    _memory_store[tier] = data
+    return (True, [])
