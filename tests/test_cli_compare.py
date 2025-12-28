@@ -1,7 +1,5 @@
 """Tests for enhanced CLI compare command."""
 
-from pathlib import Path
-
 from cli.main import cmd_compare
 from suite.export.json_export import export_json
 from suite.result import BehaviorScore, GovernanceFlags, SuiteResult

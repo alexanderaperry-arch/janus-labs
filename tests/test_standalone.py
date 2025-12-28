@@ -12,7 +12,7 @@ if str(_janus_labs_root) not in sys.path:
 if "janus_types" in sys.modules:
     del sys.modules["janus_types"]
 
-from janus_types import (
+from janus_types import (  # noqa: E402
     TrustScore,
     GovernanceState,
     foundation_check,

@@ -1,7 +1,5 @@
 """Tests for BenchmarkSuite definition."""
 
-import pytest
-
 from forge.behavior import BehaviorSpec
 from suite.definition import BenchmarkSuite
 

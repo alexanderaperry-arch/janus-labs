@@ -1,7 +1,5 @@
 """Tests for CLI commands."""
 
-import sys
-
 from cli.main import cmd_compare, cmd_export, cmd_run
 from suite.export.json_export import export_json
 from suite.result import BehaviorScore, GovernanceFlags, SuiteResult
