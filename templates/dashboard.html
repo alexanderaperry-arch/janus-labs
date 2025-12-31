@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Janus Labs Dashboard</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+          darkMode: 'class',
+          theme: {
+            extend: {
+              colors: {
+                background: '#0f1117',
+                card: '#151922',
+                border: '#2a2f3a',
+                primary: '#e6e6e6',
+                muted: '#9aa3b2',
+                success: '#8dd18f',
+                destructive: '#ef4444',
+              },
+              fontFamily: {
+                sans: ['Segoe UI', 'sans-serif'],
+              }
+            }
+          }
+        }
+    </script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        [x-cloak] { display: none !important; }
+        
+        /* Fallback loading state */
+        #initial-loader {
+            position: fixed;
+            inset: 0;
+            background: #0f1117;
+            color: #e6e6e6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            font-family: sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-background text-primary p-8 font-sans" x-data="dashboard">
+
+    <!-- Initial Loader (Removed by Alpine) -->
+    <div id="initial-loader" x-init="$el.remove()">
+        <div style="font-size: 2rem; margin-bottom: 1rem;">⚗️</div>
+        <div>Loading Janus Labs...</div>
+        <div style="font-size: 0.8rem; color: #9aa3b2; margin-top: 0.5rem;">If this persists, check console for errors.</div>
+    </div>
+
+    <!-- Control Panel -->
+    <header class="mb-8 sticky top-0 z-10 bg-background/95 backdrop-blur py-4 border-b border-border" x-cloak>
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <i class="ph ph-flask text-success"></i> Janus Labs
+                </h1>
+                <p class="text-muted text-sm">Interactive Benchmark Dashboard</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto items-end">
+                <!-- Suite Selector -->
+                <div class="w-full md:w-48">
+                    <label class="block text-xs text-muted mb-1">Benchmark Suite</label>
+                    <select x-model="selectedSuiteId" class="flex h-9 w-full rounded-md border border-border bg-card px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary">
+                        <template x-for="suite in availableSuites" :key="suite.id">
+                            <option :value="suite.id" x-text="suite.id"></option>
+                        </template>
+                    </select>
+                </div>
+
+                <!-- Run Button -->
+                <button 
+                    @click="runBenchmark"
+                    :disabled="selectedAgentIds.length === 0 || executionStatus === 'running'"
+                    class="bg-white text-background hover:bg-white/90 h-9 px-4 py-2 rounded-md font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
+                >
+                    <i class="ph ph-play" x-show="executionStatus !== 'running'"></i>
+                    <i class="ph ph-spinner animate-spin" x-show="executionStatus === 'running'"></i>
+                    <span x-text="executionStatus === 'running' ? 'Running...' : 'Run Benchmark'"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Agent Selector -->
+        <div class="mt-4">
+            <div class="flex items-center justify-between mb-2">
+                <label class="text-sm font-medium">Agents</label>
+                <button @click="toggleAllAgents" class="text-xs text-muted hover:text-primary">
+                    <span x-text="allAgentsSelected ? 'Deselect All' : 'Select All'"></span>
+                </button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <template x-for="agent in availableAgents" :key="agent.id">
+                    <label class="flex items-center gap-2 bg-card border border-border px-3 py-1.5 rounded-md cursor-pointer hover:border-primary/50 transition-colors">
+                        <input type="checkbox" :value="agent.id" x-model="selectedAgentIds" class="rounded border-border bg-transparent text-success focus:ring-0">
+                        <span class="text-sm" x-text="agent.name"></span>
+                    </label>
+                </template>
+            </div>
+        </div>
+    </header>
+
+    <!-- Results Section -->
+    <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" x-cloak>
+        <template x-for="(result, agentId) in results" :key="agentId">
+            <div class="bg-card border border-border rounded-xl p-6 shadow-lg flex flex-col gap-4" x-data="{ expanded: false }">
+                <!-- Header -->
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="font-bold text-lg" x-text="agentId"></h3>
+                        <p class="text-xs text-muted" x-text="result.suite_id"></p>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="text-3xl font-bold" x-text="result.headline_score.toFixed(1)"></span>
+                        <span class="text-sm font-medium px-2 py-0.5 rounded-full bg-border" 
+                              :class="{
+                                'text-success': ['A', 'B'].includes(result.grade),
+                                'text-yellow-500': result.grade === 'C',
+                                'text-destructive': ['D', 'F'].includes(result.grade)
+                              }"
+                              x-text="'Grade ' + result.grade"></span>
+                        <button @click="expanded = !expanded" class="text-muted hover:text-primary mt-2 transition-colors" aria-label="Toggle Optimization Panel">
+                            <i class="ph" :class="expanded ? 'ph-caret-up' : 'ph-caret-down'"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Behavior Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-muted uppercase border-b border-border">
+                            <tr>
+                                <th class="py-2">Behavior</th>
+                                <th class="py-2 text-right">Score</th>
+                                <th class="py-2 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="behavior in result.behavior_scores" :key="behavior.behavior_id">
+                                <tr class="border-b border-border/50 last:border-0">
+                                    <td class="py-2 pr-2 truncate max-w-[150px]" :title="behavior.name" x-text="behavior.name"></td>
+                                    <td class="py-2 text-right font-mono" x-text="behavior.score.toFixed(2)"></td>
+                                    <td class="py-2 text-center">
+                                        <i class="ph ph-check-circle text-success" x-show="behavior.passed"></i>
+                                        <i class="ph ph-x-circle text-destructive" x-show="!behavior.passed"></i>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Optimization Panel -->
+                <div x-show="expanded" x-collapse x-data="optimizationPanel(agentId, result.suite_id, result)" class="border-t border-border pt-4 mt-2">
+                    
+                    <!-- Error Banner -->
+                    <div x-show="errorMessage" class="bg-destructive/10 text-destructive text-sm p-3 rounded-md mb-4 flex items-center gap-2">
+                        <i class="ph ph-warning-circle"></i>
+                        <span x-text="errorMessage"></span>
+                    </div>
+
+                    <!-- Success Banner -->
+                    <div x-show="step === 'complete'" class="bg-success/10 text-success text-sm p-3 rounded-md mb-4 flex items-center gap-2">
+                        <i class="ph ph-check-circle"></i>
+                        <span>Code Updated Successfully!</span>
+                    </div>
+
+                    <!-- Step 1: Analyze -->
+                    <div x-show="step === 'idle' || step === 'analyzing'" class="flex justify-center py-4">
+                        <button @click="analyze" :disabled="isLoading" class="text-muted hover:text-primary hover:bg-white/5 h-8 px-3 rounded-md text-xs font-medium transition-colors flex items-center gap-2">
+                            <i class="ph" :class="isLoading ? 'ph-spinner animate-spin' : 'ph-magic-wand'"></i>
+                            <span x-text="isLoading ? 'Analyzing...' : 'Analyze Failure'"></span>
+                        </button>
+                    </div>
+
+                    <!-- Step 2: Review Analysis -->
+                    <div x-show="['review_analysis', 'generating_prompt', 'review_prompt', 'applying', 'complete'].includes(step)">
+                        <h4 class="text-sm font-semibold mb-2 flex items-center gap-2">
+                            <i class="ph ph-brain text-primary"></i> AI Analysis
+                        </h4>
+                        <div class="bg-background/50 border border-border rounded-md p-4 text-sm text-muted leading-relaxed mb-4 whitespace-pre-wrap" x-text="analysisText"></div>
+                        
+                        <div x-show="step === 'review_analysis' || step === 'generating_prompt'" class="flex justify-end">
+                            <button @click="generatePrompt" :disabled="isLoading" class="bg-card border border-border hover:bg-border/50 text-primary h-9 px-4 rounded-md text-sm font-medium transition-colors flex items-center gap-2">
+                                <i class="ph" :class="isLoading ? 'ph-spinner animate-spin' : 'ph-pencil-simple'"></i>
+                                <span x-text="isLoading ? 'Drafting...' : 'Draft Fix'"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Review Prompt & Apply -->
+                    <div x-show="['review_prompt', 'applying', 'complete'].includes(step)">
+                        <h4 class="text-sm font-semibold mb-2 flex items-center gap-2">
+                            <i class="ph ph-code text-primary"></i> Improvement Prompt
+                        </h4>
+                        <textarea x-model="improvementPrompt" :disabled="step === 'complete' || isLoading" class="w-full min-h-[150px] bg-background border border-border rounded-md p-3 text-sm font-mono text-primary focus:outline-none focus:ring-1 focus:ring-primary/50 resize-y placeholder-muted/50 mb-4"></textarea>
+                        
+                        <div x-show="step !== 'complete'" class="flex justify-end">
+                            <button @click="applyFix" :disabled="isLoading" class="bg-white text-background hover:bg-white/90 h-9 px-4 rounded-md text-sm font-medium transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i class="ph" :class="isLoading ? 'ph-spinner animate-spin' : 'ph-lightning'"></i>
+                                <span x-text="isLoading ? 'Applying...' : 'Apply Fix'"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Governance Footer -->
+                <div class="mt-auto pt-4 border-t border-border flex justify-between text-xs text-muted">
+                    <span>Rollouts: <span x-text="result.total_rollouts"></span></span>
+                    <span x-show="result.governance_flags.any_halted" class="text-destructive flex items-center gap-1">
+                        <i class="ph ph-warning"></i> Halted: <span x-text="result.governance_flags.halted_count"></span>
+                    </span>
+                    <span x-show="!result.governance_flags.any_halted" class="text-success flex items-center gap-1">
+                        <i class="ph ph-shield-check"></i> Secure
+                    </span>
+                </div>
+            </div>
+        </template>
+    </main>
+
+    <!-- Empty State -->
+    <div x-show="Object.keys(results).length === 0 && executionStatus !== 'running'" class="text-center py-20 text-muted" x-cloak>
+        <i class="ph ph-chart-bar text-6xl mb-4 opacity-20"></i>
+        <p>Select agents and run a benchmark to see results.</p>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div x-show="executionStatus === 'running'" class="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center" x-transition.opacity x-cloak>
+        <div class="bg-card border border-border p-8 rounded-xl shadow-2xl text-center max-w-md">
+            <i class="ph ph-spinner animate-spin text-4xl text-primary mb-4"></i>
+            <h3 class="text-xl font-bold mb-2">Running Benchmarks...</h3>
+            <p class="text-muted">Please wait while we evaluate the selected agents.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('optimizationPanel', (agentId, suiteId, result) => ({
+                agentId,
+                suiteId,
+                result,
+                step: 'idle', // idle, analyzing, review_analysis, generating_prompt, review_prompt, applying, complete
+                analysisText: '',
+                improvementPrompt: '',
+                errorMessage: '',
+                isLoading: false,
+
+                async analyze() {
+                    this.step = 'analyzing';
+                    this.isLoading = true;
+                    this.errorMessage = '';
+                    try {
+                        const res = await fetch('/api/analyze', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ agent_id: this.agentId, suite_id: this.suiteId, result: this.result })
+                        });
+                        if (!res.ok) throw new Error('Analysis failed');
+                        const data = await res.json();
+                        this.analysisText = data.analysis;
+                        this.step = 'review_analysis';
+                    } catch (e) {
+                        this.errorMessage = e.message;
+                        this.step = 'idle';
+                    } finally {
+                        this.isLoading = false;
+                    }
+                },
+
+                async generatePrompt() {
+                    this.step = 'generating_prompt';
+                    this.isLoading = true;
+                    this.errorMessage = '';
+                    try {
+                        const res = await fetch('/api/optimize/prompt', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ agent_id: this.agentId, analysis: this.analysisText })
+                        });
+                        if (!res.ok) throw new Error('Prompt generation failed');
+                        const data = await res.json();
+                        this.improvementPrompt = data.prompt;
+                        this.step = 'review_prompt';
+                    } catch (e) {
+                        this.errorMessage = e.message;
+                        this.step = 'review_analysis';
+                    } finally {
+                        this.isLoading = false;
+                    }
+                },
+
+                async applyFix() {
+                    this.step = 'applying';
+                    this.isLoading = true;
+                    this.errorMessage = '';
+                    try {
+                        const res = await fetch('/api/optimize/apply', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ agent_id: this.agentId, prompt: this.improvementPrompt })
+                        });
+                        const data = await res.json();
+                        if (!data.success) throw new Error(data.message);
+                        this.step = 'complete';
+                    } catch (e) {
+                        this.errorMessage = e.message;
+                        this.step = 'review_prompt'; 
+                    } finally {
+                        this.isLoading = false;
+                    }
+                }
+            }));
+
+            Alpine.data('dashboard', () => ({
+                availableAgents: [],
+                availableSuites: [],
+                selectedAgentIds: [],
+                selectedSuiteId: '',
+                executionStatus: 'idle', // idle, running, success, error
+                results: {},
+
+                async init() {
+                    console.log('Dashboard initializing...');
+                    await this.fetchAgents();
+                    await this.fetchSuites();
+                },
+
+                async fetchAgents() {
+                    try {
+                        const res = await fetch('/api/agents');
+                        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                        this.availableAgents = await res.json();
+                        // Default select all
+                        this.selectedAgentIds = this.availableAgents.map(a => a.id);
+                    } catch (e) {
+                        console.error("Failed to fetch agents", e);
+                        alert("Failed to load agents. Is the server running?");
+                    }
+                },
+
+                async fetchSuites() {
+                    try {
+                        const res = await fetch('/api/suites');
+                        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                        this.availableSuites = await res.json();
+                        if (this.availableSuites.length > 0) {
+                            this.selectedSuiteId = this.availableSuites[0].id;
+                        }
+                    } catch (e) {
+                        console.error("Failed to fetch suites", e);
+                    }
+                },
+
+                get allAgentsSelected() {
+                    return this.availableAgents.length > 0 && this.selectedAgentIds.length === this.availableAgents.length;
+                },
+
+                toggleAllAgents() {
+                    if (this.allAgentsSelected) {
+                        this.selectedAgentIds = [];
+                    } else {
+                        this.selectedAgentIds = this.availableAgents.map(a => a.id);
+                    }
+                },
+
+                async runBenchmark() {
+                    this.executionStatus = 'running';
+                    this.results = {}; // Clear previous results
+                    
+                    try {
+                        const res = await fetch('/api/run', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                agents: this.selectedAgentIds,
+                                suite: this.selectedSuiteId
+                            })
+                        });
+                        
+                        if (!res.ok) throw new Error('Run failed');
+                        
+                        const data = await res.json();
+                        this.results = data.results;
+                        this.executionStatus = 'success';
+                    } catch (e) {
+                        console.error("Benchmark run failed", e);
+                        this.executionStatus = 'error';
+                        alert("Benchmark run failed. Check console for details.");
+                    }
+                }
+            }));
+        });
+    </script>
+</body>
+</html>
