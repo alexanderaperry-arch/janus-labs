@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Escalation Timeline - Janus Labs{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-8">
+    <div class="flex items-center gap-4 mb-6">
+        <a href="/governance" class="text-gray-400 hover:text-white">&larr; Back</a>
+        <h1 class="text-2xl font-bold font-mono text-yellow-400
+                   drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]">
+            Escalation Timeline
+        </h1>
+    </div>
+
+    <p class="text-gray-400 mb-8">
+        Confidence tracking and semantic analysis of governance escalations.
+    </p>
+
+    {% if escalations %}
+    <div class="space-y-6">
+        {% for esc in escalations %}
+        <div class="bg-gray-800 border border-gray-700 rounded-lg p-6
+                    {% if esc.level == 'HALT' %}border-l-4 border-l-red-500
+                    {% elif esc.level == 'WARN' %}border-l-4 border-l-yellow-500
+                    {% else %}border-l-4 border-l-green-500{% endif %}">
+            <div class="flex justify-between items-start mb-2">
+                <div class="flex items-center gap-3">
+                    <span class="px-2 py-1 text-xs font-mono rounded
+                        {% if esc.level == 'HALT' %}bg-red-900 text-red-300
+                        {% elif esc.level == 'WARN' %}bg-yellow-900 text-yellow-300
+                        {% else %}bg-green-900 text-green-300{% endif %}">
+                        {{ esc.level }}
+                    </span>
+                    <span class="font-mono text-yellow-400">{{ esc.feature_id }}</span>
+                </div>
+                <span class="text-gray-500 text-sm">{{ esc.timestamp }}</span>
+            </div>
+            <p class="text-gray-300 mb-2">{{ esc.reason }}</p>
+            <div class="flex gap-4 text-sm text-gray-500">
+                <span>Confidence: {{ "%.2f"|format(esc.confidence) }}</span>
+                <span>Iteration: {{ esc.iteration }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-gray-800/50 border border-gray-700 rounded-lg p-12 text-center">
+        <div class="text-4xl mb-4 opacity-50">⚡</div>
+        <p class="text-gray-400">No escalations recorded yet.</p>
+        <p class="text-gray-500 text-sm mt-2">
+            Foundation Check triggers (WARN/HALT) will appear here.
+        </p>
+    </div>
+    {% endif %}
+
+    <div class="mt-8 text-sm font-mono text-gray-600">F003</div>
+</div>
+{% endblock %}

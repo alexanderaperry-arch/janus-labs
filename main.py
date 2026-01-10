@@ -8,6 +8,8 @@ import os
 from routers.submit import router as submit_router
 from routers.leaderboard import router as leaderboard_router
 from routers.results import router as results_router
+from routers.config import router as config_router
+from routers.governance import router as governance_router
 
 app = FastAPI(title="Janus Labs", version="0.1.0")
 
@@ -17,6 +19,8 @@ templates = Jinja2Templates(directory="templates")
 app.include_router(submit_router)
 app.include_router(leaderboard_router)
 app.include_router(results_router)
+app.include_router(config_router)
+app.include_router(governance_router)
 
 
 @app.get("/health")

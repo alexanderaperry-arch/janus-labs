@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}A/B Comparison - Janus Labs{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-8">
+    <div class="flex items-center gap-4 mb-6">
+        <a href="/governance" class="text-gray-400 hover:text-white">&larr; Back</a>
+        <h1 class="text-2xl font-bold font-mono text-red-400
+                   drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]">
+            A/B Comparison
+        </h1>
+    </div>
+
+    <p class="text-gray-400 mb-8">
+        Compare governance configurations against baselines to measure impact.
+    </p>
+
+    <!-- Config Selector -->
+    <div class="grid md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+            <h3 class="font-mono text-sm text-gray-400 mb-4">Baseline (A)</h3>
+            <select class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-gray-300"
+                    disabled>
+                <option>Select baseline config...</option>
+            </select>
+        </div>
+        <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+            <h3 class="font-mono text-sm text-gray-400 mb-4">Variant (B)</h3>
+            <select class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-gray-300"
+                    disabled>
+                <option>Select variant config...</option>
+            </select>
+        </div>
+    </div>
+
+    {% if comparison %}
+    <!-- Comparison Results -->
+    <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+        <h3 class="font-mono text-sm text-gray-400 mb-4">Results</h3>
+        <div class="grid grid-cols-3 gap-4 text-center">
+            <div>
+                <div class="text-2xl font-mono text-blue-400">{{ comparison.a_score }}</div>
+                <div class="text-sm text-gray-500">Baseline Score</div>
+            </div>
+            <div>
+                <div class="text-2xl font-mono
+                    {% if comparison.delta > 0 %}text-green-400{% else %}text-red-400{% endif %}">
+                    {{ "%+.1f"|format(comparison.delta) }}
+                </div>
+                <div class="text-sm text-gray-500">Delta</div>
+            </div>
+            <div>
+                <div class="text-2xl font-mono text-purple-400">{{ comparison.b_score }}</div>
+                <div class="text-sm text-gray-500">Variant Score</div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="bg-gray-800/50 border border-gray-700 rounded-lg p-12 text-center">
+        <div class="text-4xl mb-4 opacity-50">⚖️</div>
+        <p class="text-gray-400">Select two configurations to compare.</p>
+        <p class="text-gray-500 text-sm mt-2">
+            A/B comparison requires Phoenix data integration.
+        </p>
+    </div>
+    {% endif %}
+
+    <div class="mt-8 text-sm font-mono text-gray-600">F004</div>
+</div>
+{% endblock %}
