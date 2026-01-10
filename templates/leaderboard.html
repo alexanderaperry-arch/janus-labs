@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard - Janus Labs{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto py-8">
+    <h1 class="text-3xl font-bold mb-6">Leaderboard</h1>
+
+    <!-- HTMX filters (Phase 2) -->
+    <div class="flex gap-4 mb-6" x-data="{ suite: 'all', timeRange: '30d' }">
+        <select class="bg-gray-800 rounded px-4 py-2"
+                hx-get="/leaderboard/table"
+                hx-target="#leaderboard-table"
+                hx-trigger="change">
+            <option value="all">All Suites</option>
+            <option value="refactor-storm">Refactor Storm</option>
+        </select>
+    </div>
+
+    <!-- Leaderboard table (HTMX target) -->
+    <div id="leaderboard-table" class="bg-gray-800 rounded-lg overflow-hidden">
+        <table class="w-full">
+            <thead class="bg-gray-700">
+                <tr>
+                    <th class="px-4 py-3 text-left">#</th>
+                    <th class="px-4 py-3 text-left">Score</th>
+                    <th class="px-4 py-3 text-left">Grade</th>
+                    <th class="px-4 py-3 text-left">Agent</th>
+                    <th class="px-4 py-3 text-left">Model</th>
+                    <th class="px-4 py-3 text-left">Config</th>
+                    <th class="px-4 py-3 text-left">Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Placeholder row - will be replaced by HTMX in Phase 2 -->
+                <tr class="border-t border-gray-700">
+                    <td class="px-4 py-3">1</td>
+                    <td class="px-4 py-3 font-mono">89.2</td>
+                    <td class="px-4 py-3"><span class="text-yellow-400">S</span></td>
+                    <td class="px-4 py-3">claude-code</td>
+                    <td class="px-4 py-3">opus-4.5</td>
+                    <td class="px-4 py-3">Custom</td>
+                    <td class="px-4 py-3 text-gray-400">2026-01-08</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
