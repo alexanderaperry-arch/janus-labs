@@ -20,6 +20,8 @@ from suite.registry import get_suite
 from suite.runner import SuiteRunConfig, run_suite
 from suite.thresholds import default_thresholds, load_thresholds
 
+from cli.submit import cmd_submit
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -78,6 +80,16 @@ def main():
     show_parser = baseline_sub.add_parser("show", help="Show baseline info")
     show_parser.add_argument("baseline", help="Baseline JSON file")
 
+    # Submit command (E6 Community Platform)
+    submit_parser = subparsers.add_parser("submit", help="Submit results to leaderboard")
+    submit_parser.add_argument("result_file", help="Path to result.json")
+    submit_parser.add_argument(
+        "--dry-run", action="store_true", help="Show payload without submitting"
+    )
+    submit_parser.add_argument(
+        "--github", type=str, help="GitHub handle for attribution"
+    )
+
     args = parser.parse_args()
 
     if args.command == "run":
@@ -88,6 +100,8 @@ def main():
         return cmd_export(args)
     if args.command == "baseline":
         return cmd_baseline(args)
+    if args.command == "submit":
+        return cmd_submit(args)
     return 1
 
 
