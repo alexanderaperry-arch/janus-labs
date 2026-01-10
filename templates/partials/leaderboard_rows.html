@@ -1,0 +1,69 @@
+{# A11y + Cyber-noir styling per Gemini validation #}
+{% for s in submissions %}
+<tr class="group border-b border-gray-800 hover:bg-gray-800/50 transition-colors relative">
+
+    <!-- Rank (cyber styling: monospace, group hover) -->
+    <td class="px-4 py-3 font-mono text-gray-600 group-hover:text-gray-300">
+        #{{ loop.index + (offset|default(0)) }}
+    </td>
+
+    <!-- Score: Primary link anchor for A11y -->
+    <td class="px-4 py-3">
+        <a href="/r/{{ s.id[:8] }}"
+           class="block focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
+           aria-label="View result: {{ s.score }} points, grade {{ s.grade }}">
+            <span class="font-mono text-2xl font-bold tracking-tighter
+                {% if s.score >= 90 %}text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.4)]
+                {% elif s.score >= 80 %}text-green-400 drop-shadow-[0_0_6px_rgba(74,222,128,0.3)]
+                {% elif s.score >= 70 %}text-blue-400
+                {% else %}text-gray-500{% endif %}">
+                {{ "%.1f"|format(s.score) }}
+            </span>
+        </a>
+    </td>
+
+    <!-- Grade Badge (cyber-noir: borders instead of backgrounds) -->
+    <td class="px-4 py-3">
+        <div class="w-8 h-8 flex items-center justify-center font-bold font-mono border
+            {% if s.grade == 'S' %}border-yellow-500 text-yellow-400 bg-yellow-900/20
+            {% elif s.grade == 'A' %}border-green-500 text-green-400 bg-green-900/20
+            {% elif s.grade == 'B' %}border-blue-500 text-blue-400 bg-blue-900/20
+            {% elif s.grade == 'C' %}border-gray-500 text-gray-400 bg-gray-800
+            {% else %}border-red-500 text-red-400 bg-red-900/20{% endif %}">
+            {{ s.grade }}
+        </div>
+    </td>
+
+    <!-- Agent -->
+    <td class="px-4 py-3 font-mono text-sm">{{ s.agent }}</td>
+
+    <!-- Model (hidden on mobile) -->
+    <td class="px-4 py-3 hidden md:table-cell text-gray-500 font-mono text-sm">{{ s.model }}</td>
+
+    <!-- Config Badge -->
+    <td class="px-4 py-3 hidden lg:table-cell">
+        {% if s.config_badge == 'custom' %}
+            <span class="text-yellow-400 font-mono text-xs border border-yellow-600 px-2 py-0.5 rounded" title="Custom Config">CUSTOM</span>
+        {% else %}
+            <span class="text-gray-600 font-mono text-xs" title="Default Config">DEFAULT</span>
+        {% endif %}
+    </td>
+
+    <!-- Date -->
+    <td class="px-4 py-3 hidden sm:table-cell text-gray-600 font-mono text-xs">
+        {{ s.created_at[:10] }}
+    </td>
+
+    <!-- A11y: Full-row touch target for mobile (invisible overlay) -->
+    <td class="absolute inset-0 sm:hidden">
+        <a href="/r/{{ s.id[:8] }}" class="block w-full h-full" aria-hidden="true"></a>
+    </td>
+</tr>
+{% else %}
+<tr>
+    <td colspan="7" class="px-4 py-12 text-center">
+        <div class="text-gray-500 font-mono">NO RECORDS FOUND</div>
+        <div class="text-gray-600 text-sm mt-2">Try adjusting your filters</div>
+    </td>
+</tr>
+{% endfor %}

@@ -1,8 +1,8 @@
--- Leaderboard view with percentile ranking
--- Updated: Partition by suite AND suite_version for fair comparisons
--- FIX (Codex): Use CUME_DIST instead of PERCENT_RANK for correct "Top X%" semantics
+-- Drop and recreate with proper percentile calculation
+-- Updated: Partition by suite AND suite_version for fair comparisons (Gemini validation)
+DROP VIEW IF EXISTS leaderboard_view;
 
-CREATE OR REPLACE VIEW leaderboard_view AS
+CREATE VIEW leaderboard_view AS
 SELECT
   id,
   score,
@@ -14,10 +14,35 @@ SELECT
   config_badge,
   github_handle,
   created_at,
-  -- CUME_DIST gives fraction of rows with score <= this score
-  -- With ORDER BY score DESC: best score = small fraction, worst = 1.0
-  -- "Top X%" = CUME_DIST * 100 (best = "Top 1%", worst = "Top 100%")
-  CUME_DIST() OVER (PARTITION BY suite, suite_version ORDER BY score DESC) as percentile,
-  ROW_NUMBER() OVER (PARTITION BY suite, suite_version ORDER BY score DESC) as rank
+  -- Percentile: CUME_DIST with DESC = best scores get smallest fractions
+  -- "Top X%" = percentile * 100 directly (no inversion needed)
+  -- FIX (Codex): Changed from PERCENT_RANK ASC to CUME_DIST DESC for consistency with Phase 1
+  CUME_DIST() OVER (
+    PARTITION BY suite, suite_version
+    ORDER BY score DESC
+  ) as percentile,
+  -- Rank within suite version
+  ROW_NUMBER() OVER (
+    PARTITION BY suite, suite_version
+    ORDER BY score DESC
+  ) as rank,
+  -- Global rank (across all suites)
+  ROW_NUMBER() OVER (
+    ORDER BY score DESC
+  ) as global_rank
 FROM submissions
 ORDER BY score DESC;
+
+-- Create materialized view for performance (refresh periodically)
+CREATE MATERIALIZED VIEW IF NOT EXISTS leaderboard_cache AS
+SELECT * FROM leaderboard_view;
+
+CREATE UNIQUE INDEX idx_leaderboard_cache_id ON leaderboard_cache(id);
+
+-- Function to refresh cache (call from cron or trigger)
+CREATE OR REPLACE FUNCTION refresh_leaderboard_cache()
+RETURNS void AS $$
+BEGIN
+  REFRESH MATERIALIZED VIEW CONCURRENTLY leaderboard_cache;
+END;
+$$ LANGUAGE plpgsql;

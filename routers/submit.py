@@ -214,7 +214,8 @@ async def submit_result(payload: SubmissionPayload, request: Request):
     increment_rate_limit(payload.github_handle, client_ip)
 
     # 7. Return result
-    share_url = f"https://janus-labs.dev/result/{submission_id}"
+    short_id = submission_id[:8] if submission_id else None
+    share_url = f"https://janus-labs.dev/r/{short_id}" if short_id else None
     return {
         "submission_id": submission_id,
         "share_url": share_url,
