@@ -167,10 +167,10 @@ async def submit_result(payload: SubmissionPayload, request: Request):
     if not check_rate_limit(payload.github_handle, client_ip):
         raise HTTPException(status_code=429, detail="Rate limit exceeded")
 
-    # 3. Prepare insert payload (exclude signature)
+    # 3. Prepare insert payload (include signature - required by DB schema)
     # FIX (Codex): behaviors is already a list of dicts - httpx serializes to JSON
     # Supabase accepts native JSON for JSONB columns, no json.dumps needed!
-    insert_data = payload.model_dump(exclude={'signature'})
+    insert_data = payload.model_dump()
     # Convert behavior objects to dicts for JSONB storage
     insert_data['behaviors'] = [b.model_dump() if hasattr(b, 'model_dump') else b for b in insert_data['behaviors']]
 
