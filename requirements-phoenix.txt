@@ -1,0 +1,6 @@
+# Phoenix telemetry dependencies (requires Python <3.14)
+# Install with: pip install -r requirements-phoenix.txt
+arize-phoenix>=4.0.0
+openinference-instrumentation>=0.1.0
+opentelemetry-api>=1.20.0
+opentelemetry-sdk>=1.20.0
