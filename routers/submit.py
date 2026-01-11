@@ -156,8 +156,11 @@ async def submit_result(payload: SubmissionPayload, request: Request):
         request.client.host if request.client else "unknown"
     )
 
-    # 1. Verify HMAC signature
-    if not verify_signature(payload.model_dump(), payload.signature):
+    # 1. Verify HMAC signature against raw payload dict (not Pydantic model_dump)
+    # This ensures client and server serialize identically
+    raw_body = await request.body()
+    raw_payload = json.loads(raw_body)
+    if not verify_signature(raw_payload, payload.signature):
         raise HTTPException(status_code=400, detail="Invalid signature")
 
     # 2. Check rate limits
