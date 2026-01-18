@@ -95,13 +95,31 @@
             <div class="text-gray-400 text-sm">Config</div>
             <div class="font-semibold">
                 {% if submission.config_badge == 'custom' %}
-                    &#9881; Custom
+                    <span class="text-yellow-400">&#9881;</span>
+                    <a href="/config/{{ submission.config_hash }}" class="text-blue-400 hover:underline font-mono text-sm">
+                        {{ submission.config_hash }}
+                    </a>
                 {% else %}
-                    &#128230; Default
+                    <span class="text-gray-400">&#128230;</span> Default
                 {% endif %}
             </div>
         </div>
     </div>
+
+    <!-- Config Sources (if custom) -->
+    {% if submission.config_badge == 'custom' and submission.config_sources %}
+    <div class="bg-gray-800/50 rounded-lg p-4 mb-8 flex flex-wrap items-center gap-4">
+        <div class="text-gray-400 text-sm">Detected configs:</div>
+        <div class="flex flex-wrap gap-2">
+            {% for source in submission.config_sources %}
+            <span class="bg-gray-700 px-2 py-1 rounded text-xs font-mono">{{ source }}</span>
+            {% endfor %}
+        </div>
+        <a href="/config/{{ submission.config_hash }}" class="ml-auto text-blue-400 hover:underline text-sm">
+            View all runs &rarr;
+        </a>
+    </div>
+    {% endif %}
 
     <!-- Behavior Breakdown -->
     <div class="bg-gray-800 rounded-lg p-6">
