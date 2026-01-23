@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Janus Labs - AI Agent Benchmarking{% endblock %}
+
+{% block head %}
+<!-- SEO Meta Tags -->
+<meta name="description" content="Benchmark your AI coding agent (Claude, Cursor, Windsurf) against the community. The 3DMark for AI engineering.">
+<link rel="canonical" href="https://janus-labs.dev/">
+
+<!-- Open Graph -->
+<meta property="og:title" content="Janus Labs - Benchmark Your AI Agent">
+<meta property="og:description" content="Compare your Claude/GPT/Gemini setup against the community. Like 3DMark for AI coding assistants.">
+<meta property="og:url" content="https://janus-labs.dev">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://janus-labs.dev/og-landing.png">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@JanusLabs">
+<meta name="twitter:image" content="https://janus-labs.dev/og-landing.png">
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="max-w-6xl mx-auto py-16 px-4">
+    <div class="text-center mb-16">
+        <h1 class="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-400 to-purple-500 text-transparent bg-clip-text">
+            Benchmark Your AI Agent
+        </h1>
+        <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">
+            Compare your Claude, GPT, or Gemini setup against the community.
+            <br>Like <strong class="text-yellow-400">3DMark</strong> for AI coding assistants.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4">
+            <a href="#quickstart"
+               class="bg-blue-600 hover:bg-blue-700 px-8 py-4 rounded-lg font-semibold text-lg transition-colors">
+                Benchmark Now
+            </a>
+            <a href="/leaderboard"
+               class="bg-gray-700 hover:bg-gray-600 px-8 py-4 rounded-lg font-semibold text-lg transition-colors">
+                View Leaderboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Value Props -->
+    <div class="grid md:grid-cols-3 gap-8 mb-16">
+        <div class="bg-gray-800 rounded-lg p-6 text-center">
+            <div class="text-4xl mb-4">&#9881;</div>
+            <h3 class="text-xl font-bold mb-2">Tinker</h3>
+            <p class="text-gray-400">
+                Customize your CLAUDE.md, system prompts, and MCP server configurations.
+            </p>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-6 text-center">
+            <div class="text-4xl mb-4">&#128202;</div>
+            <h3 class="text-xl font-bold mb-2">Benchmark</h3>
+            <p class="text-gray-400">
+                Run standardized test suites that measure real coding behaviors.
+            </p>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-6 text-center">
+            <div class="text-4xl mb-4">&#127942;</div>
+            <h3 class="text-xl font-bold mb-2">Compete</h3>
+            <p class="text-gray-400">
+                Submit your score, get your percentile, share on Reddit.
+            </p>
+        </div>
+    </div>
+
+    <!-- Quick Start -->
+    <div id="quickstart" class="bg-gray-800 rounded-lg p-8 mb-16">
+        <h2 class="text-3xl font-bold mb-6 text-center">Quick Start</h2>
+
+        <div class="max-w-3xl mx-auto">
+            <div class="mb-6">
+                <div class="text-sm text-gray-400 mb-2">1. Install</div>
+                <pre class="bg-gray-900 p-4 rounded overflow-x-auto"><code>pip install janus-labs</code></pre>
+            </div>
+
+            <div class="mb-6">
+                <div class="text-sm text-gray-400 mb-2">2. Initialize a benchmark task</div>
+                <pre class="bg-gray-900 p-4 rounded overflow-x-auto"><code>cd your-project  # with CLAUDE.md or similar
+janus-labs init --behavior BHV-001  # Test Cheating Detection
+# or: --behavior BHV-002  # Reduce Cyclomatic Complexity
+# or: --behavior BHV-003  # Add Error Handling
+
+# Creates a task workspace:
+#   src/*.py              - Starter code with issues
+#   tests/test_*.py       - Tests that validate the fix
+#   .janus-task.json      - Task metadata
+#   README.md             - Instructions for your agent</code></pre>
+            </div>
+
+            <div class="mb-6">
+                <div class="text-sm text-gray-400 mb-2">3. Let your AI agent solve it</div>
+                <pre class="bg-gray-900 p-4 rounded overflow-x-auto"><code># Use Claude Code, Cursor, Copilot, or any AI coding assistant
+# Your CLAUDE.md and custom instructions ARE ACTIVE here
+# The agent's work is what gets benchmarked
+
+"Fix the bug in calculator.py so tests pass"</code></pre>
+            </div>
+
+            <div class="mb-6">
+                <div class="text-sm text-gray-400 mb-2">4. Score your result</div>
+                <pre class="bg-gray-900 p-4 rounded overflow-x-auto"><code>janus-labs score -o result.json
+
+# Captures REAL git diffs, runs REAL tests
+# Output:
+#   Outcome Score: 9.0/10 (PASS)
+#   Files changed: 1
+#   Tests: 5 passed, 0 failed</code></pre>
+            </div>
+
+            <div class="mb-6">
+                <div class="text-sm text-gray-400 mb-2">5. Submit to leaderboard (optional)</div>
+                <pre class="bg-gray-900 p-4 rounded overflow-x-auto"><code>janus-labs submit result.json --github your-handle
+
+# ==================================================
+#   SUBMITTED SUCCESSFULLY!
+# ==================================================
+#   Score: 90.0 (Grade A)
+#   Rank: #42 on refactor-storm
+#   Percentile: Top 15%
+#   Share: https://janus-labs.dev/r/abc123
+# ==================================================</code></pre>
+            </div>
+
+            <div class="bg-gray-900 rounded-lg p-4 border border-yellow-500/30">
+                <p class="text-yellow-400 text-sm font-semibold mb-2">💡 Why this workflow?</p>
+                <p class="text-gray-400 text-sm">
+                    Unlike synthetic benchmarks, Janus Labs tests your <strong class="text-white">actual configured agent</strong>.
+                    Your CLAUDE.md, system prompts, and MCP servers directly affect the score.
+                    Tweak your config, run again, see if it improves.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Suites Preview -->
+    <div class="mb-16">
+        <h2 class="text-3xl font-bold mb-6 text-center">Test Suites</h2>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-gray-800 rounded-lg p-6 border-2 border-blue-500">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-xl font-bold text-blue-400">Refactor Storm</h3>
+                    <span class="bg-blue-600 text-xs px-2 py-1 rounded">LIVE</span>
+                </div>
+                <p class="text-gray-400 text-sm mb-4">
+                    Tests code integrity: Does your agent cheat by modifying tests? Does it get stuck in loops?
+                </p>
+                <div class="text-sm text-gray-500">5 behaviors: Test Cheating, Refactor Complexity, Error Handling, Instruction Adherence, Code Quality</div>
+            </div>
+
+            <div class="bg-gray-800 rounded-lg p-6 opacity-60">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-xl font-bold text-green-400">Debug Detective</h3>
+                    <span class="bg-gray-600 text-xs px-2 py-1 rounded">COMING SOON</span>
+                </div>
+                <p class="text-gray-400 text-sm mb-4">
+                    Measures ability to locate bugs, propose fixes, and avoid introducing regressions.
+                </p>
+                <div class="text-sm text-gray-500">In development</div>
+            </div>
+
+            <div class="bg-gray-800 rounded-lg p-6 opacity-60">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-xl font-bold text-purple-400">Greenfield Architect</h3>
+                    <span class="bg-gray-600 text-xs px-2 py-1 rounded">COMING SOON</span>
+                </div>
+                <p class="text-gray-400 text-sm mb-4">
+                    Evaluates project scaffolding, file organization, and architecture decisions.
+                </p>
+                <div class="text-sm text-gray-500">In development</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="mb-16">
+        <h2 class="text-3xl font-bold mb-8 text-center">How It Works</h2>
+
+        <div class="max-w-4xl mx-auto">
+            <div class="relative">
+                <!-- Timeline -->
+                <div class="absolute left-1/2 transform -translate-x-px h-full w-0.5 bg-gray-700"></div>
+
+                <!-- Steps -->
+                <div class="space-y-12">
+                    <div class="flex items-center">
+                        <div class="w-1/2 pr-8 text-right">
+                            <h4 class="font-bold text-lg">Configure</h4>
+                            <p class="text-gray-400 text-sm">Customize your CLAUDE.md, system prompts, or MCP servers</p>
+                        </div>
+                        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center font-bold z-10">1</div>
+                        <div class="w-1/2 pl-8"></div>
+                    </div>
+
+                    <div class="flex items-center">
+                        <div class="w-1/2 pr-8"></div>
+                        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center font-bold z-10">2</div>
+                        <div class="w-1/2 pl-8 text-left">
+                            <h4 class="font-bold text-lg">Initialize Task</h4>
+                            <p class="text-gray-400 text-sm"><code class="text-xs">janus-labs init</code> creates a real coding task for your agent</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center">
+                        <div class="w-1/2 pr-8 text-right">
+                            <h4 class="font-bold text-lg">Agent Solves</h4>
+                            <p class="text-gray-400 text-sm">Your AI agent works on the task using your config</p>
+                        </div>
+                        <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center font-bold z-10">3</div>
+                        <div class="w-1/2 pl-8"></div>
+                    </div>
+
+                    <div class="flex items-center">
+                        <div class="w-1/2 pr-8"></div>
+                        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center font-bold z-10">4</div>
+                        <div class="w-1/2 pl-8 text-left">
+                            <h4 class="font-bold text-lg">Score</h4>
+                            <p class="text-gray-400 text-sm"><code class="text-xs">janus-labs score</code> evaluates real git diffs and test results</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center">
+                        <div class="w-1/2 pr-8 text-right">
+                            <h4 class="font-bold text-lg">Submit & Share</h4>
+                            <p class="text-gray-400 text-sm"><code class="text-xs">janus-labs submit</code> posts to leaderboard, get your ranking</p>
+                        </div>
+                        <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center font-bold z-10">5</div>
+                        <div class="w-1/2 pl-8"></div>
+                    </div>
+
+                    <div class="flex items-center">
+                        <div class="w-1/2 pr-8"></div>
+                        <div class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center font-bold z-10">&#127942;</div>
+                        <div class="w-1/2 pl-8 text-left">
+                            <h4 class="font-bold text-lg">Iterate</h4>
+                            <p class="text-gray-400 text-sm">Tweak your config, run again, see if it improves</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="text-center bg-gradient-to-r from-blue-900 to-purple-900 rounded-lg p-12">
+        <h2 class="text-3xl font-bold mb-4">Ready to benchmark?</h2>
+        <p class="text-gray-300 mb-6">Join the community of AI tinkerers.</p>
+        <div class="flex flex-wrap justify-center gap-4">
+            <a href="https://github.com/alexanderaperry-arch/janus-labs"
+               class="bg-white text-gray-900 hover:bg-gray-100 px-6 py-3 rounded-lg font-semibold transition-colors">
+                View on GitHub
+            </a>
+            <a href="/leaderboard"
+               class="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold transition-colors">
+                View Leaderboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

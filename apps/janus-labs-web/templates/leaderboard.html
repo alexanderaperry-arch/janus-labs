@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard - Janus Labs{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto py-8">
+    <h1 class="text-3xl font-bold mb-6">Leaderboard</h1>
+
+    <!-- HTMX Filters (A11y: Form wrapper + labels per Gemini validation) -->
+    <form class="flex flex-wrap gap-4 mb-6 p-4 border border-gray-700 bg-gray-900/50 rounded"
+          x-data="{ suite: 'all', agent: 'all', timeRange: '30d' }">
+
+        <!-- Suite Filter -->
+        <div class="flex flex-col">
+            <label for="suite-filter" class="text-xs font-mono text-gray-500 mb-1">SUITE</label>
+            <select id="suite-filter" name="suite"
+                    class="bg-gray-800 text-gray-200 font-mono border border-gray-600 rounded px-4 py-2 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                    hx-get="/leaderboard/table"
+                    hx-target="#leaderboard-rows"
+                    hx-include="closest form"
+                    hx-trigger="change"
+                    hx-swap="innerHTML"
+                    hx-push-url="true"
+                    hx-indicator="#loading-indicator">
+                <option value="all">All Suites</option>
+                <option value="refactor-storm">Refactor Storm</option>
+                <option value="debug-detective">Debug Detective</option>
+                <option value="greenfield-architect">Greenfield Architect</option>
+            </select>
+        </div>
+
+        <!-- Agent Filter -->
+        <div class="flex flex-col">
+            <label for="agent-filter" class="text-xs font-mono text-gray-500 mb-1">AGENT</label>
+            <select id="agent-filter" name="agent"
+                    class="bg-gray-800 text-gray-200 font-mono border border-gray-600 rounded px-4 py-2 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                    hx-get="/leaderboard/table"
+                    hx-target="#leaderboard-rows"
+                    hx-include="closest form"
+                    hx-trigger="change"
+                    hx-swap="innerHTML"
+                    hx-push-url="true"
+                    hx-indicator="#loading-indicator">
+                <option value="all">All Agents</option>
+                <option value="claude-code">Claude Code</option>
+                <option value="cursor">Cursor</option>
+                <option value="aider">Aider</option>
+                <option value="windsurf">Windsurf</option>
+            </select>
+        </div>
+
+        <!-- Time Range Filter -->
+        <div class="flex flex-col">
+            <label for="time-filter" class="text-xs font-mono text-gray-500 mb-1">PERIOD</label>
+            <select id="time-filter" name="time_range"
+                    class="bg-gray-800 text-gray-200 font-mono border border-gray-600 rounded px-4 py-2 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                    hx-get="/leaderboard/table"
+                    hx-target="#leaderboard-rows"
+                    hx-include="closest form"
+                    hx-trigger="change"
+                    hx-swap="innerHTML"
+                    hx-push-url="true"
+                    hx-indicator="#loading-indicator">
+                <option value="7d">Last 7 Days</option>
+                <option value="30d" selected>Last 30 Days</option>
+                <option value="all">All Time</option>
+            </select>
+        </div>
+
+        <div class="flex-grow"></div>
+
+        <!-- Loading indicator + Record count (cyber-noir styling) -->
+        <div class="self-end pb-2 flex items-center gap-3">
+            <span id="loading-indicator" class="htmx-indicator text-blue-400">
+                <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                </svg>
+            </span>
+            <div class="font-mono text-sm tracking-widest">
+                <span class="text-gray-600">RECORDS:</span>
+                <span id="result-count" class="text-blue-400">{{ submissions|length }}</span>
+            </div>
+        </div>
+    </form>
+
+    <!-- Leaderboard Table -->
+    <div class="bg-gray-800 rounded-lg overflow-hidden shadow-lg">
+        <table class="w-full">
+            <thead class="bg-gray-700 text-left">
+                <tr>
+                    <th class="px-4 py-3 w-16">#</th>
+                    <th class="px-4 py-3">Score</th>
+                    <th class="px-4 py-3 w-20">Grade</th>
+                    <th class="px-4 py-3">Agent</th>
+                    <th class="px-4 py-3 hidden md:table-cell">Model</th>
+                    <th class="px-4 py-3 hidden lg:table-cell">Config</th>
+                    <th class="px-4 py-3 hidden sm:table-cell">Date</th>
+                </tr>
+            </thead>
+            <tbody id="leaderboard-rows">
+                {% include "partials/leaderboard_rows.html" %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Load More (HTMX infinite scroll) -->
+    <div id="load-more-trigger"
+         hx-get="/leaderboard/load-more?offset=100"
+         hx-trigger="intersect once"
+         hx-target="#leaderboard-rows"
+         hx-swap="beforeend"
+         hx-include="[name='suite'],[name='agent'],[name='time_range']"
+         class="py-8 text-center text-gray-400">
+        <span class="htmx-indicator">Loading more...</span>
+    </div>
+
+    <!-- CONVERSION: Leaderboard footer with quick install (Party Mode decision) -->
+    <div class="mt-12 py-8 border-t border-gray-700">
+        <div class="text-center">
+            <h3 class="text-xl font-bold font-mono mb-4 text-white">
+                Join the Leaderboard
+            </h3>
+            <p class="text-gray-400 mb-6 max-w-lg mx-auto">
+                Benchmark your AI coding agent against the community. Takes 2 minutes.
+            </p>
+
+            <!-- Quick install command with copy button -->
+            <div class="inline-flex items-center gap-2 bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 font-mono text-sm"
+                 x-data="{ copied: false }">
+                <span class="text-gray-400">$</span>
+                <code class="text-blue-400">pip install janus-labs</code>
+                <button @click="navigator.clipboard.writeText('pip install janus-labs'); copied = true; setTimeout(() => copied = false, 2000)"
+                        class="ml-2 text-gray-500 hover:text-white transition-colors p-1 rounded hover:bg-gray-700"
+                        title="Copy to clipboard">
+                    <svg x-show="!copied" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    <svg x-show="copied" class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="mt-4">
+                <a href="/#quickstart" class="text-blue-400 hover:text-blue-300 font-mono text-sm underline">
+                    View full setup guide ->
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
