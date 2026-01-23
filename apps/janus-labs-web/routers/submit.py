@@ -29,12 +29,11 @@ router = APIRouter(prefix="/api", tags=["submit"])
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "")
 SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 
-# SECURITY FIX (Codex): HMAC secret MUST be set in production
-HMAC_SECRET = os.environ.get("JANUS_HMAC_SECRET")
-if not HMAC_SECRET:
-    if os.environ.get("RAILWAY_ENVIRONMENT") == "production":
-        raise RuntimeError("JANUS_HMAC_SECRET must be set in production")
-    HMAC_SECRET = "default-dev-secret"  # Only for local dev
+# Public community key - matches CLI's PUBLIC_COMMUNITY_KEY
+# This enables zero-friction public leaderboard submissions
+# Anti-cheat is handled via workspace_hash validation, not authentication
+PUBLIC_COMMUNITY_KEY = "janus-labs-public-v1"
+HMAC_SECRET = os.environ.get("JANUS_HMAC_SECRET", PUBLIC_COMMUNITY_KEY)
 
 # HTTP timeout for Supabase calls (Codex fix)
 SUPABASE_TIMEOUT = 30.0
