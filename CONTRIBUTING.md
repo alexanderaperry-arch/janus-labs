@@ -105,30 +105,12 @@ Follow conventional commits:
 - `test:` Adding/updating tests
 - `refactor:` Code change that neither fixes a bug nor adds a feature
 
-## Sync with Monorepo
+## Contributing Workflow
 
-Janus Labs is developed within the [AoP monorepo](https://github.com/alexanderaperry-arch/aop) and synced via git subtree. Contributions made here will be merged back.
-
-### For Contributors
-
-External contributions via pull request are the standard workflow:
-
-1. Fork this public repository
+1. Fork this repository
 2. Create a feature branch
 3. Submit a pull request
-4. After merge, maintainers sync changes to the monorepo
-
-### For Maintainers
-
-Sync scripts are available in `scripts/` for bidirectional synchronization:
-
-```bash
-# Push changes from monorepo to public repo (from AoP root)
-./apps/janus-labs/scripts/sync-public.sh [branch]
-
-# Pull external contributions into monorepo (from AoP root)
-./apps/janus-labs/scripts/pull-public.sh [branch]
-```
+4. Maintainers review and merge
 
 **Workflow:**
 

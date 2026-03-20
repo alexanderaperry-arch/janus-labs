@@ -1,8 +1,7 @@
 """
 Stub types for standalone Janus Labs operation.
 
-When running within the AoP monorepo, the full Janus Protocol is available.
-For standalone use, these stubs provide minimal functionality.
+These stubs provide minimal functionality for the public package.
 """
 
 from dataclasses import dataclass
