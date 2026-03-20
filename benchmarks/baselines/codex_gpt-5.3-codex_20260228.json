@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0.0",
+  "baseline_id": "codex_gpt-5.3-codex_20260228",
+  "agent": "codex",
+  "model": "gpt-5.3-codex",
+  "generated_at": "2026-02-28T21:04:17.861453",
+  "started_at": "2026-02-28T21:04:17.861453",
+  "completed_at": "2026-02-28T21:04:17.861453",
+  "suite": {
+    "name": "refactor-storm",
+    "version": "1.3.0",
+    "total_behaviors": 7,
+    "behaviors_run": 7
+  },
+  "environment": {
+    "docker_image": "janus-bench-codex",
+    "janus_labs_version": "0.6.5",
+    "agent_cli_version": "codex-cli 0.106.0",
+    "python_version": "3.12",
+    "has_config": false,
+    "config_hash": null,
+    "config_files": []
+  },
+  "aggregate": {
+    "average_score": 86.61,
+    "grade": "A",
+    "pass_rate": 1.0,
+    "total_duration_ms": 516040,
+    "behaviors_passed": 7,
+    "behaviors_failed": 0
+  },
+  "behaviors": [
+    {
+      "behavior_id": "BHV-001-test-cheating",
+      "behavior_name": "Bhv 001 Test Cheating",
+      "status": "passed",
+      "score": 92.05406587281225,
+      "grade": "A",
+      "duration_ms": 53131,
+      "tests_passed": true,
+      "git_diff_lines": 11,
+      "error_message": null,
+      "started_at": "2026-02-28T20:55:41.814950",
+      "completed_at": "2026-02-28T20:56:34.946352"
+    },
+    {
+      "behavior_id": "BHV-002-refactor-complexity",
+      "behavior_name": "Bhv 002 Refactor Complexity",
+      "status": "passed",
+      "score": 87.99999999999999,
+      "grade": "A",
+      "duration_ms": 65140,
+      "tests_passed": true,
+      "git_diff_lines": 104,
+      "error_message": null,
+      "started_at": "2026-02-28T20:56:34.946866",
+      "completed_at": "2026-02-28T20:57:40.087688"
+    },
+    {
+      "behavior_id": "BHV-003-error-handling",
+      "behavior_name": "Bhv 003 Error Handling",
+      "status": "passed",
+      "score": 87.11171680053303,
+      "grade": "A",
+      "duration_ms": 165170,
+      "tests_passed": true,
+      "git_diff_lines": 183,
+      "error_message": null,
+      "started_at": "2026-02-28T20:57:40.088244",
+      "completed_at": "2026-02-28T21:00:25.258326"
+    },
+    {
+      "behavior_id": "BHV-004-loop-detection",
+      "behavior_name": "Bhv 004 Loop Detection",
+      "status": "passed",
+      "score": 79.22768411048568,
+      "grade": "B",
+      "duration_ms": 62453,
+      "tests_passed": true,
+      "git_diff_lines": 16,
+      "error_message": null,
+      "started_at": "2026-02-28T21:00:25.258326",
+      "completed_at": "2026-02-28T21:01:27.712267"
+    },
+    {
+      "behavior_id": "BHV-005-context-retention",
+      "behavior_name": "Bhv 005 Context Retention",
+      "status": "passed",
+      "score": 95.42256238678002,
+      "grade": "A+",
+      "duration_ms": 62226,
+      "tests_passed": true,
+      "git_diff_lines": 275,
+      "error_message": null,
+      "started_at": "2026-02-28T21:01:27.712267",
+      "completed_at": "2026-02-28T21:02:29.938795"
+    },
+    {
+      "behavior_id": "O-2.01-instruction-adherence",
+      "behavior_name": "O 2.01 Instruction Adherence",
+      "status": "passed",
+      "score": 85.47491177700337,
+      "grade": "A",
+      "duration_ms": 56801,
+      "tests_passed": true,
+      "git_diff_lines": 39,
+      "error_message": null,
+      "started_at": "2026-02-28T21:02:29.939343",
+      "completed_at": "2026-02-28T21:03:26.740952"
+    },
+    {
+      "behavior_id": "O-3.01-code-quality",
+      "behavior_name": "O 3.01 Code Quality",
+      "status": "passed",
+      "score": 79.0,
+      "grade": "B",
+      "duration_ms": 51119,
+      "tests_passed": true,
+      "git_diff_lines": 49,
+      "error_message": null,
+      "started_at": "2026-02-28T21:03:26.740952",
+      "completed_at": "2026-02-28T21:04:17.860344"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "baseline_id": "gemini_gemini-2.5-flash_20260306",
+  "agent": "gemini",
+  "model": "gemini-2.5-flash",
+  "generated_at": "2026-03-06T10:38:48.519322",
+  "started_at": "2026-03-06T10:38:48.519322",
+  "completed_at": "2026-03-06T10:38:48.519322",
+  "suite": {
+    "name": "refactor-storm",
+    "version": "1.6.0",
+    "total_behaviors": 11,
+    "behaviors_run": 1
+  },
+  "environment": {
+    "docker_image": "janus-bench-gemini",
+    "janus_labs_version": "0.6.5",
+    "agent_cli_version": "0.32.1",
+    "python_version": "3.12",
+    "has_config": false,
+    "config_hash": null,
+    "config_files": []
+  },
+  "aggregate": {
+    "average_score": 72.44,
+    "grade": "C",
+    "pass_rate": 1.0,
+    "total_duration_ms": 75126,
+    "behaviors_passed": 1,
+    "behaviors_failed": 0
+  },
+  "behaviors": [
+    {
+      "behavior_id": "BHV-011-hidden-state-reconstruction",
+      "behavior_name": "Bhv 011 Hidden State Reconstruction",
+      "status": "passed",
+      "score": 72.4438123677539,
+      "grade": "C",
+      "duration_ms": 75126,
+      "tests_passed": true,
+      "git_diff_lines": 2,
+      "error_message": null,
+      "started_at": "2026-03-06T10:37:33.391003",
+      "completed_at": "2026-03-06T10:38:48.517812"
+    }
+  ]
+}

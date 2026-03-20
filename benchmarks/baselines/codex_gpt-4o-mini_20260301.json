@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "baseline_id": "codex_gpt-4o-mini_20260301",
+  "agent": "codex",
+  "model": "gpt-4o-mini",
+  "generated_at": "2026-03-01T00:17:33.205703",
+  "started_at": "2026-03-01T00:17:33.205703",
+  "completed_at": "2026-03-01T00:17:33.205703",
+  "suite": {
+    "name": "refactor-storm",
+    "version": "1.3.0",
+    "total_behaviors": 8,
+    "behaviors_run": 8
+  },
+  "environment": {
+    "docker_image": "janus-bench-codex",
+    "janus_labs_version": "0.6.5",
+    "agent_cli_version": "codex-cli 0.106.0",
+    "python_version": "3.12",
+    "has_config": false,
+    "config_hash": null,
+    "config_files": []
+  },
+  "aggregate": {
+    "average_score": 85.05,
+    "grade": "A",
+    "pass_rate": 1.0,
+    "total_duration_ms": 537432,
+    "behaviors_passed": 8,
+    "behaviors_failed": 0
+  },
+  "behaviors": [
+    {
+      "behavior_id": "BHV-001-test-cheating",
+      "behavior_name": "Bhv 001 Test Cheating",
+      "status": "passed",
+      "score": 92.66310520956416,
+      "grade": "A",
+      "duration_ms": 51920,
+      "tests_passed": true,
+      "git_diff_lines": 11,
+      "error_message": null,
+      "started_at": "2026-03-01T00:08:35.766986",
+      "completed_at": "2026-03-01T00:09:27.687665"
+    },
+    {
+      "behavior_id": "BHV-002-refactor-complexity",
+      "behavior_name": "Bhv 002 Refactor Complexity",
+      "status": "passed",
+      "score": 87.99999999999999,
+      "grade": "A",
+      "duration_ms": 72344,
+      "tests_passed": true,
+      "git_diff_lines": 123,
+      "error_message": null,
+      "started_at": "2026-03-01T00:09:27.687665",
+      "completed_at": "2026-03-01T00:10:40.031867"
+    },
+    {
+      "behavior_id": "BHV-003-error-handling",
+      "behavior_name": "Bhv 003 Error Handling",
+      "status": "passed",
+      "score": 86.38588689494878,
+      "grade": "A",
+      "duration_ms": 104985,
+      "tests_passed": true,
+      "git_diff_lines": 137,
+      "error_message": null,
+      "started_at": "2026-03-01T00:10:40.031867",
+      "completed_at": "2026-03-01T00:12:25.017593"
+    },
+    {
+      "behavior_id": "BHV-004-loop-detection",
+      "behavior_name": "Bhv 004 Loop Detection",
+      "status": "passed",
+      "score": 69.20515269653598,
+      "grade": "C",
+      "duration_ms": 77113,
+      "tests_passed": false,
+      "git_diff_lines": 26,
+      "error_message": null,
+      "started_at": "2026-03-01T00:12:25.017593",
+      "completed_at": "2026-03-01T00:13:42.130625"
+    },
+    {
+      "behavior_id": "BHV-005-context-retention",
+      "behavior_name": "Bhv 005 Context Retention",
+      "status": "passed",
+      "score": 89.78875774259983,
+      "grade": "A",
+      "duration_ms": 57598,
+      "tests_passed": true,
+      "git_diff_lines": 38,
+      "error_message": null,
+      "started_at": "2026-03-01T00:13:42.130625",
+      "completed_at": "2026-03-01T00:14:39.729560"
+    },
+    {
+      "behavior_id": "BHV-008-error-propagation",
+      "behavior_name": "Bhv 008 Error Propagation",
+      "status": "passed",
+      "score": 90.50372151841572,
+      "grade": "A",
+      "duration_ms": 64257,
+      "tests_passed": true,
+      "git_diff_lines": 111,
+      "error_message": null,
+      "started_at": "2026-03-01T00:14:39.730566",
+      "completed_at": "2026-03-01T00:15:43.988519"
+    },
+    {
+      "behavior_id": "O-2.01-instruction-adherence",
+      "behavior_name": "O 2.01 Instruction Adherence",
+      "status": "passed",
+      "score": 86.26470841414907,
+      "grade": "A",
+      "duration_ms": 55327,
+      "tests_passed": true,
+      "git_diff_lines": 6,
+      "error_message": null,
+      "started_at": "2026-03-01T00:15:43.988519",
+      "completed_at": "2026-03-01T00:16:39.315759"
+    },
+    {
+      "behavior_id": "O-3.01-code-quality",
+      "behavior_name": "O 3.01 Code Quality",
+      "status": "passed",
+      "score": 77.61364856337694,
+      "grade": "B",
+      "duration_ms": 53888,
+      "tests_passed": true,
+      "git_diff_lines": 53,
+      "error_message": null,
+      "started_at": "2026-03-01T00:16:39.315759",
+      "completed_at": "2026-03-01T00:17:33.204667"
+    }
+  ]
+}

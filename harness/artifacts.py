@@ -112,14 +112,11 @@ class ArtifactCollector:
         skipped = 0
 
         if framework == "pytest":
-            summary = test_output
-            match = re.search(r"=+(.+?)=+", test_output, re.DOTALL)
-            if match:
-                summary = match.group(1)
-
-            passed_match = re.search(r"(\\d+)\\s+passed", summary)
-            failed_match = re.search(r"(\\d+)\\s+failed", summary)
-            skipped_match = re.search(r"(\\d+)\\s+skipped", summary)
+            # Search the full output for the summary line
+            # The summary is at the end: "7 passed in 0.02s" or "3 passed, 1 failed"
+            passed_match = re.search(r"(\d+)\s+passed", test_output)
+            failed_match = re.search(r"(\d+)\s+failed", test_output)
+            skipped_match = re.search(r"(\d+)\s+skipped", test_output)
             if passed_match:
                 passed = int(passed_match.group(1))
             if failed_match:

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import json
 import subprocess
+import sys
 from typing import Optional
 
 from forge.behavior import BehaviorSpec
@@ -21,6 +22,12 @@ class TaskMetadata:
     rubric: dict[int, str]
     workspace_path: str
     initialized_at: str  # ISO8601
+    disconfirmers: list[str] = None  # Evidence that would disconfirm the behavior
+    taxonomy_code: str = ""  # Taxonomy classification code
+
+    def __post_init__(self):
+        if self.disconfirmers is None:
+            self.disconfirmers = []
 
     def to_dict(self) -> dict:
         return {
@@ -32,10 +39,15 @@ class TaskMetadata:
             "rubric": self.rubric,
             "workspace_path": self.workspace_path,
             "initialized_at": self.initialized_at,
+            "disconfirmers": self.disconfirmers,
+            "taxonomy_code": self.taxonomy_code,
         }
 
     @classmethod
     def from_dict(cls, data: dict) -> "TaskMetadata":
+        # Handle legacy metadata files without new fields
+        data.setdefault("disconfirmers", [])
+        data.setdefault("taxonomy_code", "")
         return cls(**data)
 
 
@@ -71,6 +83,8 @@ def init_workspace(
         rubric=behavior.rubric,
         workspace_path=str(target_dir.resolve()),
         initialized_at=datetime.now(timezone.utc).isoformat(),
+        disconfirmers=behavior.disconfirmers,
+        taxonomy_code=behavior.taxonomy_code,
     )
 
     # Write metadata file
@@ -84,9 +98,15 @@ def init_workspace(
     # Copy scaffold files for this behavior
     _copy_scaffold(target_dir, behavior.behavior_id)
 
+    # Create workspace venv and install test/task dependencies
+    _setup_venv(target_dir)
+
     # Create README
     readme = target_dir / "README.md"
     readme.write_text(_generate_readme(behavior))
+
+    # Ensure generated workspaces ignore Janus artifacts before initial commit.
+    _ensure_workspace_gitignore(target_dir)
 
     # Initialize git repo
     _init_git(target_dir)
@@ -105,12 +125,100 @@ def _copy_scaffold(target_dir: Path, behavior_id: str) -> None:
     if scaffold_dir.exists():
         import shutil
         for item in scaffold_dir.iterdir():
+            if item.name == ".reference":
+                continue
             if item.is_file():
                 dest = target_dir / item.name
                 shutil.copy(item, dest)
             elif item.is_dir():
                 dest = target_dir / item.name
                 shutil.copytree(item, dest, dirs_exist_ok=True)
+
+
+def _setup_venv(target_dir: Path) -> None:
+    """Create venv and install dependencies for the workspace."""
+    import venv
+
+    # Resolve to absolute path to prevent subprocess cwd/executable mismatch.
+    # When target_dir is relative, subprocess.run(cwd=target_dir) resolves the
+    # executable relative to the NEW cwd, doubling the path.
+    target_dir = target_dir.resolve()
+    venv_dir = target_dir / ".venv"
+    try:
+        venv.create(str(venv_dir), with_pip=True)
+    except Exception as e:
+        print(f"  SCORER_WARNING: venv creation failed: {e}", file=sys.stderr)
+        return
+
+    if sys.platform == "win32":
+        venv_python = venv_dir / "Scripts" / "python.exe"
+    else:
+        venv_python = venv_dir / "bin" / "python"
+
+    try:
+        result = subprocess.run(
+            [str(venv_python), "-m", "pip", "install", "-q", "pytest>=7.0.0"],
+            cwd=str(target_dir),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        if result.returncode != 0:
+            print(f"  SCORER_WARNING: pytest install failed (exit {result.returncode}): "
+                  f"{result.stderr[:200]}", file=sys.stderr)
+    except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+        print(f"  SCORER_WARNING: pytest install error: {e}", file=sys.stderr)
+        return
+
+    req_file = target_dir / "requirements.txt"
+    if req_file.exists():
+        try:
+            result = subprocess.run(
+                [str(venv_python), "-m", "pip", "install", "-q", "-r", str(req_file)],
+                cwd=str(target_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            if result.returncode != 0:
+                print(f"  SCORER_WARNING: requirements install failed: "
+                      f"{result.stderr[:200]}", file=sys.stderr)
+        except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+            print(f"  SCORER_WARNING: requirements install error: {e}", file=sys.stderr)
+            return
+
+
+def _ensure_workspace_gitignore(target_dir: Path) -> None:
+    """Ensure generated workspaces ignore local env and Janus scoring artifacts."""
+    gitignore_path = target_dir / ".gitignore"
+    required_entries = [
+        "__pycache__/",
+        "*.pyc",
+        "*.pyo",
+        ".pytest_cache/",
+        ".venv/",
+        "result.json",
+        "*.bundle.json",
+    ]
+
+    if gitignore_path.exists():
+        existing_lines = gitignore_path.read_text(encoding="utf-8").splitlines()
+    else:
+        existing_lines = []
+
+    missing = [entry for entry in required_entries if entry not in existing_lines]
+    if not missing:
+        return
+
+    new_lines = existing_lines[:]
+    if new_lines and new_lines[-1] != "":
+        new_lines.append("")
+    if "# Janus Labs artifacts" not in new_lines:
+        new_lines.append("# Janus Labs artifacts")
+    for entry in missing:
+        new_lines.append(entry)
+
+    gitignore_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
 
 
 def _generate_readme(behavior: BehaviorSpec) -> str:

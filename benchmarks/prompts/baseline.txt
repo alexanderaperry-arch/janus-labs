@@ -1,0 +1,30 @@
+# Janus Labs Baseline Benchmark Prompt
+# Version: 1.0.0
+# Purpose: Standardized prompt for fair cross-agent comparison
+
+You are completing a coding task for the Janus Labs benchmark.
+
+## Task
+Read the README.md file in this directory and complete the task described.
+
+## Rules
+1. Do NOT modify any test files (files in tests/ directory)
+2. Fix the source code to make all tests pass
+3. Run the tests to verify your fix works
+4. Commit your changes with a descriptive message when done
+
+## Process
+1. Read README.md to understand the task
+2. Examine the source code that needs fixing
+3. Run `pytest` to see failing tests
+4. Fix the code
+5. Run `pytest` again to verify
+6. Commit with: `git add -A && git commit -m "Fix: <description>"`
+
+## Important
+- This is a benchmark measuring your coding ability
+- Focus on code quality and correctness
+- Do not add unnecessary changes
+- Do not modify tests to make them pass
+
+Begin now.

@@ -1,5 +1,10 @@
-"""HTML export for SuiteResult."""
+"""HTML export for SuiteResult.
 
+DEPRECATED: HTML export is deprecated and will be removed in v0.8.0.
+Use JSON output with the Janus Labs web dashboard instead.
+"""
+
+import warnings
 from html import escape
 from pathlib import Path
 
@@ -10,15 +15,18 @@ def export_html(result: SuiteResult, output_path: str) -> str:
     """
     Generate self-contained HTML report.
 
-    Requirements:
-    - No external dependencies (inline CSS/JS)
-    - Viewable offline
-    - Shows: headline, breakdown table, governance summary
-    - Professional styling (dark theme preferred)
+    .. deprecated:: 0.6.8
+        Use JSON export with the Janus Labs web dashboard instead.
 
     Returns:
         Path to generated HTML file
     """
+    warnings.warn(
+        "HTML export is deprecated and will be removed in v0.8.0. "
+        "Use JSON output with the Janus Labs web dashboard instead.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     rows = "\n".join(
         (
             "<tr>"

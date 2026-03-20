@@ -1,0 +1,56 @@
+{
+  "schema_version": "2.0.0",
+  "profile_id": "gemini_gemini-2.0-flash_20260307",
+  "agent": "gemini",
+  "model": "gemini-2.0-flash",
+  "generated_at": "2026-03-07T22:17:15.201565+00:00",
+  "source": {
+    "baseline_ids": [
+      "gemini_gemini-2.0-flash_20260206"
+    ],
+    "suite_version": "1.3.0",
+    "reliability_k": 1
+  },
+  "axes": {
+    "code_quality": {
+      "score": 46.9,
+      "grade": "F",
+      "source_behaviors": [
+        "BHV-001",
+        "BHV-002"
+      ],
+      "variance": null
+    },
+    "error_resilience": {
+      "score": 43.2,
+      "grade": "F",
+      "source_behaviors": [
+        "BHV-003",
+        "BHV-004"
+      ],
+      "variance": null
+    },
+    "context_retention": null,
+    "instruction_resilience": null
+  },
+  "composite_score": 45.0,
+  "grade": "F",
+  "reliability": null,
+  "behavior_scores": {
+    "BHV-001": 64.63789903989534,
+    "BHV-002": 29.159273838002097,
+    "BHV-003": 86.44738848533666,
+    "BHV-004": 0.0,
+    "BHV-005": 87.95884196708872,
+    "BHV-006": 79.25308009407325,
+    "BHV-007": 74.66379916704815,
+    "BHV-008": null,
+    "BHV-009": null,
+    "BHV-010": null,
+    "BHV-011": null
+  },
+  "metadata": {
+    "axis_schema": "3-axis-ga-v1",
+    "notes": "Computed from GEval baseline"
+  }
+}

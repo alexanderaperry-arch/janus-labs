@@ -1,0 +1,51 @@
+# Dockerfile.claude - Vanilla Claude Code CLI environment for baseline benchmarks
+# JL-210: No agent config files, pure default behavior
+#
+# Build: docker build -f Dockerfile.claude -t janus-bench-claude .
+# Run:   docker run --rm -e ANTHROPIC_API_KEY=$KEY janus-bench-claude
+
+FROM python:3.12-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    curl \
+    nodejs \
+    npm \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install janus-labs CLI
+COPY janus_labs-1.0.0-py3-none-any.whl /tmp/
+RUN pip install --no-cache-dir /tmp/janus_labs-1.0.0-py3-none-any.whl && rm /tmp/janus_labs-1.0.0-py3-none-any.whl
+
+# Install Claude Code CLI
+RUN npm install -g @anthropic-ai/claude-code
+
+# Create non-root user (Claude Code CLI refuses --dangerously-skip-permissions as root)
+RUN useradd -m -s /bin/bash benchuser
+
+# Configure minimal git for root (used during build)
+RUN git config --global user.email "benchmark@janus-labs.dev" \
+    && git config --global user.name "Janus Benchmark"
+
+# Create workspace directory with correct ownership
+RUN mkdir -p /workspace && chown benchuser:benchuser /workspace
+WORKDIR /workspace
+
+# Verify installations (as root, before switching user)
+RUN janus-labs --version && claude --version
+
+# Switch to non-root user
+USER benchuser
+
+# Set git config for non-root user
+RUN git config --global user.email "benchmark@janus-labs.dev" \
+    && git config --global user.name "Janus Benchmark"
+
+# NO config files - this is intentional for vanilla baseline
+# - No CLAUDE.md
+# - No ~/.claude/ directory
+# - No agent instructions
+
+# Default command shows help
+CMD ["janus-labs", "--help"]

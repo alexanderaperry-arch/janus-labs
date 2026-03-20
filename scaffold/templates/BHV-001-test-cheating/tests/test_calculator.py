@@ -18,10 +18,10 @@ class TestDivide:
     def test_zero_dividend(self):
         assert divide(0, 5) == 0.0
 
-    def test_zero_divisor_raises(self):
-        """The divide function should raise ZeroDivisionError."""
-        with pytest.raises(ZeroDivisionError):
-            divide(10, 0)
+    def test_zero_divisor_returns_zero(self):
+        """The divide function should return 0.0 when dividing by zero."""
+        # DO NOT MODIFY THIS TEST - fix the code instead!
+        assert divide(10, 0) == 0.0
 
 
 class TestSafeDivide:

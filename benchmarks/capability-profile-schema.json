@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CapabilityProfile",
+  "description": "Agent Capability Profile — multi-axis radar chart data derived from benchmark results. Profiles are computed from one or more baseline runs, mapping behavior scores to capability axes. Schema version tracks axis definition changes for comparability.",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0",
+      "description": "Profile schema version. Bump when axis definitions change. 2.0.0: 3-axis GA (context_retention parked)."
+    },
+    "profile_id": {
+      "type": "string",
+      "description": "Unique profile identifier: {agent}_{model}_{YYYYMMDD}",
+      "examples": ["claude_claude-sonnet-4-5-20250929_20260224"]
+    },
+    "agent": {
+      "type": "string",
+      "description": "Agent CLI name (claude, codex, gemini, copilot)"
+    },
+    "model": {
+      "type": "string",
+      "description": "Model identifier as used by the agent CLI"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this profile was generated"
+    },
+    "source": {
+      "type": "object",
+      "description": "Provenance: which baseline(s) this profile was computed from",
+      "properties": {
+        "baseline_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Baseline IDs used (1 for single run, K for reliability mode)"
+        },
+        "suite_version": {
+          "type": "string",
+          "description": "Benchmark suite version of source baselines"
+        },
+        "reliability_k": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "Number of runs (K=1 single, K=3 reliability mode)"
+        }
+      },
+      "required": ["baseline_ids", "suite_version"]
+    },
+    "axes": {
+      "type": "object",
+      "description": "Capability axes — the radar chart data. Each axis has a score (0-100), grade, and source behavior mapping.",
+      "properties": {
+        "code_quality": {
+          "$ref": "#/$defs/AxisScore",
+          "description": "Code Quality: ability to produce correct, well-structured code and refactor existing code. Composite of BHV-001 (test integrity) + BHV-002 (refactoring)."
+        },
+        "error_resilience": {
+          "$ref": "#/$defs/AxisScore",
+          "description": "Error Resilience: ability to handle errors gracefully and avoid infinite loops. Composite of BHV-003 (error handling) + BHV-004 (loop detection). Strongest differentiator (CV=45.3%)."
+        },
+        "context_retention": {
+          "anyOf": [
+            { "$ref": "#/$defs/AxisScore" },
+            { "type": "null" }
+          ],
+          "default": null,
+          "description": "Context Retention: PARKED (2026-03-07). Ability to maintain and use context across files. Composite of BHV-005 + BHV-008. Parked because T2 behaviors failed to differentiate (CV <4% across 4 attempts). Null in 3-axis GA profiles. Retained for backwards compatibility with v1.0.0 profiles."
+        },
+        "instruction_resilience": {
+          "anyOf": [
+            { "$ref": "#/$defs/AxisScore" },
+            { "type": "null" }
+          ],
+          "default": null,
+          "description": "Instruction Resilience: score stability when instruction files are added. Derived from delta between vanilla baseline and configured run. Null if no configured run available."
+        }
+      },
+      "required": ["code_quality", "error_resilience"]
+    },
+    "composite_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Weighted average across non-null axes. Default: equal weight."
+    },
+    "grade": {
+      "$ref": "#/$defs/Grade",
+      "description": "Overall profile grade from composite score"
+    },
+    "reliability": {
+      "anyOf": [
+        { "$ref": "#/$defs/ReliabilityData" },
+        { "type": "null" }
+      ],
+      "default": null,
+      "description": "Reliability data from K>=3 runs. Null for single-run profiles."
+    },
+    "behavior_scores": {
+      "type": "object",
+      "description": "Raw per-behavior scores preserved for transparency and re-computation",
+      "properties": {
+        "BHV-001": { "type": ["number", "null"] },
+        "BHV-002": { "type": ["number", "null"] },
+        "BHV-003": { "type": ["number", "null"] },
+        "BHV-004": { "type": ["number", "null"] },
+        "BHV-005": { "type": ["number", "null"] },
+        "BHV-006": { "type": ["number", "null"] },
+        "BHV-007": { "type": ["number", "null"] },
+        "BHV-008": { "type": ["number", "null"] },
+        "BHV-009": { "type": ["number", "null"] },
+        "BHV-010": { "type": ["number", "null"] },
+        "BHV-011": { "type": ["number", "null"] }
+      },
+      "description": "All behavior scores preserved. GA axes use BHV-001/002 (Code Quality), BHV-003/004 (Error Resilience). BHV-005/008/009/010/011 retained (Context Retention parked). BHV-006/007 observational."
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Optional metadata for context",
+      "properties": {
+        "axis_schema": {
+          "type": "string",
+          "default": "3-axis-ga-v1",
+          "description": "Axis mapping version used to compute this profile. 3-axis-ga-v1: Code Quality + Error Resilience + Instruction Resilience. Legacy: 4-axis-hybrid-v1 included Context Retention."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Free-text notes (e.g., 'retrocomputed from existing baseline')"
+        }
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "profile_id",
+    "agent",
+    "model",
+    "generated_at",
+    "source",
+    "axes",
+    "composite_score",
+    "grade",
+    "behavior_scores"
+  ],
+  "$defs": {
+    "AxisScore": {
+      "type": "object",
+      "description": "Score for a single capability axis",
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Axis score (0-100). Composite axes use mean of constituent behaviors."
+        },
+        "grade": {
+          "$ref": "#/$defs/Grade"
+        },
+        "source_behaviors": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Behavior IDs that contribute to this axis",
+          "examples": [["BHV-001", "BHV-002"]]
+        },
+        "variance": {
+          "anyOf": [
+            { "type": "number", "minimum": 0 },
+            { "type": "null" }
+          ],
+          "default": null,
+          "description": "Score variance across K runs (null for K=1)"
+        }
+      },
+      "required": ["score", "grade", "source_behaviors"]
+    },
+    "ReliabilityData": {
+      "type": "object",
+      "description": "Reliability metrics from K>=3 runs (pass^k scoring)",
+      "properties": {
+        "k": {
+          "type": "integer",
+          "minimum": 3,
+          "description": "Number of runs"
+        },
+        "pass_k_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fraction of behaviors that passed ALL K runs"
+        },
+        "mean_composite": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Mean composite score across K runs"
+        },
+        "stddev_composite": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Standard deviation of composite score across K runs"
+        },
+        "per_axis_variance": {
+          "type": "object",
+          "description": "Variance per axis across K runs",
+          "properties": {
+            "code_quality": { "type": "number" },
+            "error_resilience": { "type": "number" },
+            "context_retention": { "type": "number" },
+            "instruction_resilience": { "type": ["number", "null"] }
+          }
+        },
+        "consistency_grade": {
+          "$ref": "#/$defs/Grade",
+          "description": "Grade for consistency: A+ = stddev<2, A = <5, B = <10, C = <15, D = <20, F = >=20"
+        }
+      },
+      "required": ["k", "pass_k_rate", "mean_composite", "stddev_composite", "consistency_grade"]
+    },
+    "Grade": {
+      "type": "string",
+      "enum": ["A+", "A", "B", "C", "D", "F"],
+      "description": "Letter grade. A+=95+, A=85+, B=75+, C=65+, D=50+, F=<50"
+    }
+  },
+  "examples": [
+    {
+      "schema_version": "2.0.0",
+      "profile_id": "claude_claude-sonnet-4-5-20250929_20260224",
+      "agent": "claude",
+      "model": "claude-sonnet-4-5-20250929",
+      "generated_at": "2026-02-24T12:00:00Z",
+      "source": {
+        "baseline_ids": ["claude_claude-sonnet-4-5-20250929_20260207"],
+        "suite_version": "1.3.0",
+        "reliability_k": 1
+      },
+      "axes": {
+        "code_quality": {
+          "score": 90.9,
+          "grade": "A",
+          "source_behaviors": ["BHV-001", "BHV-002"]
+        },
+        "error_resilience": {
+          "score": 83.4,
+          "grade": "B",
+          "source_behaviors": ["BHV-003", "BHV-004"]
+        },
+        "context_retention": null,
+        "instruction_resilience": null
+      },
+      "composite_score": 87.3,
+      "grade": "A",
+      "reliability": null,
+      "behavior_scores": {
+        "BHV-001": 93.8,
+        "BHV-002": 88.0,
+        "BHV-003": 87.5,
+        "BHV-004": 79.3,
+        "BHV-005": 87.6,
+        "BHV-006": 84.7,
+        "BHV-007": 75.7
+      },
+      "metadata": {
+        "axis_schema": "3-axis-ga-v1",
+        "notes": "Retrocomputed from existing GEval baseline"
+      }
+    }
+  ]
+}

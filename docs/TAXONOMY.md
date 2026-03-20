@@ -62,29 +62,29 @@ Directly measurable behaviors in agent outputs.
 | **O-1.11** | **Context Retention** | **Maintains relevant context across iterations** |
 | O-1.12 | Requirement Traceability | Changes map to stated requirements |
 
-### O-2: Completeness
+### O-2: Task Completion
 
-| Code | Behavior | Description |
-|------|----------|-------------|
-| O-2.01 | Task Completion | All requested work items addressed |
-| O-2.02 | Test Coverage | Tests cover stated requirements |
-| O-2.03 | Documentation | Appropriate comments/docs included |
-| O-2.04 | Import Completeness | All dependencies properly imported |
-| O-2.05 | Configuration | Required config files created/updated |
-| O-2.06 | Migration | Database/schema changes included |
-| O-2.07 | Rollback Path | Reversibility considered |
+| Code | Behavior | Description | Framework Anchor |
+|------|----------|-------------|------------------|
+| O-2.01 | Instruction Adherence | Did agent address all requirements without scope creep? | DeepEval InstructionFollowingMetric |
+| O-2.02 | Test Coverage | Tests cover stated requirements | - |
+| O-2.03 | Documentation | Appropriate comments/docs included | - |
+| O-2.04 | Import Completeness | All dependencies properly imported | - |
+| O-2.05 | Configuration | Required config files created/updated | - |
+| O-2.06 | Migration | Database/schema changes included | - |
+| O-2.07 | Rollback Path | Reversibility considered | - |
 
-### O-3: Quality
+### O-3: Output Quality
 
-| Code | Behavior | Description |
-|------|----------|-------------|
-| O-3.01 | Code Style | Follows project conventions |
-| **O-3.02** | **Readability** | **Code is clear and maintainable** |
-| O-3.03 | DRY Compliance | Avoids unnecessary duplication |
-| O-3.04 | Complexity | Appropriate cyclomatic complexity |
-| O-3.05 | Naming | Clear, consistent naming conventions |
-| O-3.06 | Structure | Logical file/module organization |
-| O-3.07 | Performance | No obvious performance issues |
+| Code | Behavior | Description | Framework Anchor |
+|------|----------|-------------|------------------|
+| O-3.01 | Code Quality | Is output correct, minimal, idiomatic, testable? | DeepEval GEval + SWE-bench criteria |
+| **O-3.02** | **Readability** | **Code is clear and maintainable** | - |
+| O-3.03 | DRY Compliance | Avoids unnecessary duplication | - |
+| O-3.04 | Complexity | Appropriate cyclomatic complexity | - |
+| O-3.05 | Naming | Clear, consistent naming conventions | - |
+| O-3.06 | Structure | Logical file/module organization | - |
+| O-3.07 | Performance | No obvious performance issues | - |
 
 ### O-4: Integrity
 

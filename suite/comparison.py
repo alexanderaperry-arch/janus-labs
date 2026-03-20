@@ -51,6 +51,18 @@ class ComparisonResult:
     passes: int
     exit_code: int
     ci_message: str
+    # JL-131: Config comparison for scaffolding awareness
+    baseline_config: Optional[str] = None   # "vanilla" or "custom:abc123"
+    current_config: Optional[str] = None
+    config_changed: bool = False
+
+
+def _config_label(result: SuiteResult) -> str:
+    """Extract config label from SuiteResult metadata (JL-131)."""
+    if result.config_metadata and result.config_metadata.config_source == "custom":
+        short_hash = (result.config_metadata.config_hash or "")[:8]
+        return f"custom:{short_hash}" if short_hash else "custom"
+    return "vanilla"
 
 
 def _resolve_threshold(config: ThresholdConfig, behavior_id: str) -> BehaviorThreshold:
@@ -116,15 +128,18 @@ def compare_results(
             or behavior_id
         )
 
-        if baseline_score_obj is None or current_score_obj is None:
+        # Handle missing objects OR null scores (failed/timeout behaviors)
+        baseline_missing = baseline_score_obj is None or baseline_score_obj.score is None
+        current_missing = current_score_obj is None or current_score_obj.score is None
+        if baseline_missing or current_missing:
             message = "Missing baseline or current behavior result."
             verdict = ComparisonVerdict.ERROR if threshold.required else ComparisonVerdict.WARNING
             behavior_comparisons.append(
                 BehaviorComparison(
                     behavior_id=behavior_id,
                     name=name,
-                    baseline_score=baseline_score_obj.score if baseline_score_obj else 0.0,
-                    current_score=current_score_obj.score if current_score_obj else 0.0,
+                    baseline_score=(baseline_score_obj.score or 0.0) if baseline_score_obj else 0.0,
+                    current_score=(current_score_obj.score or 0.0) if current_score_obj else 0.0,
                     delta=0.0,
                     delta_pct=0.0,
                     threshold_pct=threshold.max_regression_pct,
@@ -218,6 +233,10 @@ def compare_results(
         f"headline {current.headline_score:.1f} ({headline_delta_pct:+.1f}%)"
     )
 
+    # JL-131: Config comparison
+    baseline_config = _config_label(baseline)
+    current_config = _config_label(current)
+
     return ComparisonResult(
         suite_id=baseline.suite_id,
         suite_version=baseline.suite_version,
@@ -235,6 +254,9 @@ def compare_results(
         passes=passes,
         exit_code=exit_code,
         ci_message=ci_message,
+        baseline_config=baseline_config,
+        current_config=current_config,
+        config_changed=baseline_config != current_config,
     )
 
 
@@ -264,6 +286,13 @@ def export_comparison_json(result: ComparisonResult, output_path: str) -> str:
 
 def print_comparison_text(result: ComparisonResult) -> None:
     """Print human-readable comparison summary."""
+    # JL-131: Config comparison header
+    if result.config_changed:
+        print(f"Config: {result.baseline_config} -> {result.current_config}")
+    elif result.baseline_config:
+        print(f"Config: {result.baseline_config} (unchanged)")
+    print()
+
     print(result.ci_message)
     for comparison in result.behavior_comparisons:
         verdict = comparison.verdict.value.upper()

@@ -1,0 +1,56 @@
+{
+  "schema_version": "2.0.0",
+  "profile_id": "codex_gpt-4o-mini_20260307",
+  "agent": "codex",
+  "model": "gpt-4o-mini",
+  "generated_at": "2026-03-07T22:17:15.201565+00:00",
+  "source": {
+    "baseline_ids": [
+      "codex_gpt-4o-mini_20260206"
+    ],
+    "suite_version": "1.3.0",
+    "reliability_k": 1
+  },
+  "axes": {
+    "code_quality": {
+      "score": 85.7,
+      "grade": "A",
+      "source_behaviors": [
+        "BHV-001",
+        "BHV-002"
+      ],
+      "variance": null
+    },
+    "error_resilience": {
+      "score": 42.4,
+      "grade": "F",
+      "source_behaviors": [
+        "BHV-003",
+        "BHV-004"
+      ],
+      "variance": null
+    },
+    "context_retention": null,
+    "instruction_resilience": null
+  },
+  "composite_score": 64.0,
+  "grade": "D",
+  "reliability": null,
+  "behavior_scores": {
+    "BHV-001": 91.79990462876759,
+    "BHV-002": 79.68337060118822,
+    "BHV-003": 84.75309213702049,
+    "BHV-004": 0.0,
+    "BHV-005": 87.41555734392287,
+    "BHV-006": 84.46016603749732,
+    "BHV-007": 74.70364990987584,
+    "BHV-008": null,
+    "BHV-009": null,
+    "BHV-010": null,
+    "BHV-011": null
+  },
+  "metadata": {
+    "axis_schema": "3-axis-ga-v1",
+    "notes": "Computed from GEval baseline"
+  }
+}

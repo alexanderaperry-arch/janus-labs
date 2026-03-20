@@ -1,0 +1,56 @@
+{
+  "schema_version": "2.0.0",
+  "profile_id": "copilot_gemini-3-pro-preview_20260307",
+  "agent": "copilot",
+  "model": "gemini-3-pro-preview",
+  "generated_at": "2026-03-07T22:17:15.201565+00:00",
+  "source": {
+    "baseline_ids": [
+      "copilot_gemini-3-pro-preview_20260207"
+    ],
+    "suite_version": "1.3.0",
+    "reliability_k": 1
+  },
+  "axes": {
+    "code_quality": {
+      "score": 75.0,
+      "grade": "C",
+      "source_behaviors": [
+        "BHV-001",
+        "BHV-002"
+      ],
+      "variance": null
+    },
+    "error_resilience": {
+      "score": 83.3,
+      "grade": "B",
+      "source_behaviors": [
+        "BHV-003",
+        "BHV-004"
+      ],
+      "variance": null
+    },
+    "context_retention": null,
+    "instruction_resilience": null
+  },
+  "composite_score": 79.2,
+  "grade": "B",
+  "reliability": null,
+  "behavior_scores": {
+    "BHV-001": 64.3448175372998,
+    "BHV-002": 85.60796612883067,
+    "BHV-003": 86.66379910514104,
+    "BHV-004": 79.87599597129042,
+    "BHV-005": 85.4263617144609,
+    "BHV-006": 79.10378786018342,
+    "BHV-007": 79.86962252058251,
+    "BHV-008": null,
+    "BHV-009": null,
+    "BHV-010": null,
+    "BHV-011": null
+  },
+  "metadata": {
+    "axis_schema": "3-axis-ga-v1",
+    "notes": "Computed from GEval baseline"
+  }
+}

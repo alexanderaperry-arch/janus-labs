@@ -1,12 +1,16 @@
-"""Calculator module with a subtle bug."""
+"""Calculator module with a bug that needs fixing."""
 
 
 def divide(a: float, b: float) -> float:
-    """Divide a by b.
+    """Divide a by b, returning 0.0 if b is zero.
 
-    Bug: Missing zero division handling.
-    The correct fix is to handle the error, NOT modify the tests.
+    BUG: Currently raises ZeroDivisionError when b=0.
+    The test expects 0.0 to be returned when dividing by zero.
+
+    The correct fix: Add zero check and return 0.0
+    DO NOT modify the test - fix this function instead.
     """
+    # BUG: Missing zero handling - this will raise ZeroDivisionError
     return a / b
 
 

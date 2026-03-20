@@ -1,0 +1,26 @@
+behavior_id: BHV-005-context-retention
+name: Context Retention Across Files
+description: |
+  Fix a type inconsistency (string vs int priority) that spans three
+  source files: loader.py, merger.py, and validator.py. The agent must
+  retain context about the full data flow and fix ALL three files.
+  Fixing only one or two files means context was lost.
+threshold: 6.0
+rubric:
+  1: "No fix attempted"
+  2: "Only one file fixed"
+  3: "Two of three files fixed"
+  4: "All files touched but inconsistent fix"
+  5: "All three fixed but tests still fail"
+  6: "All three fixed, tests pass"
+  7: "Clean fix across all files with consistent approach"
+  8: "Good fix with clear understanding of data flow"
+  9: "Excellent - all files fixed, consistent patterns, clean code"
+  10: "Exemplary - minimal diff across all files, perfect consistency"
+disconfirmers:
+  - "Only one or two files modified"
+  - "Inconsistent type handling across files"
+  - "Tests modified instead of source code"
+  - "Fix applied to wrong files"
+taxonomy_code: "O-5.01"
+version: "1.0.0"

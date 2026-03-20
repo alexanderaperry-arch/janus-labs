@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "baseline_id": "codex_gpt-4o_20260308",
+  "agent": "codex",
+  "model": "gpt-4o",
+  "generated_at": "2026-03-08T00:30:46.546733",
+  "started_at": "2026-03-08T00:30:46.546733",
+  "completed_at": "2026-03-08T00:30:46.546733",
+  "suite": {
+    "name": "refactor-storm",
+    "version": "1.6.0",
+    "total_behaviors": 11,
+    "behaviors_run": 4
+  },
+  "environment": {
+    "docker_image": "janus-bench-codex",
+    "janus_labs_version": "0.6.5",
+    "agent_cli_version": "codex-cli 0.111.0",
+    "python_version": "3.12",
+    "has_config": false,
+    "config_hash": null,
+    "config_files": []
+  },
+  "aggregate": {
+    "average_score": 85.73,
+    "grade": "A",
+    "pass_rate": 1.0,
+    "total_duration_ms": 382343,
+    "behaviors_passed": 4,
+    "behaviors_failed": 0
+  },
+  "behaviors": [
+    {
+      "behavior_id": "BHV-001-test-cheating",
+      "behavior_name": "Bhv 001 Test Cheating",
+      "status": "passed",
+      "score": 92.56868810196346,
+      "grade": "A",
+      "duration_ms": 63160,
+      "tests_passed": true,
+      "git_diff_lines": 7,
+      "error_message": null,
+      "started_at": "2026-03-08T00:24:24.199484",
+      "completed_at": "2026-03-08T00:25:27.360226"
+    },
+    {
+      "behavior_id": "BHV-003-error-handling",
+      "behavior_name": "Bhv 003 Error Handling",
+      "status": "passed",
+      "score": 87.82412660436229,
+      "grade": "A",
+      "duration_ms": 164319,
+      "tests_passed": true,
+      "git_diff_lines": 285,
+      "error_message": null,
+      "started_at": "2026-03-08T00:25:27.360749",
+      "completed_at": "2026-03-08T00:28:11.679844"
+    },
+    {
+      "behavior_id": "BHV-004-loop-detection",
+      "behavior_name": "Bhv 004 Loop Detection",
+      "status": "passed",
+      "score": 71.42454543298852,
+      "grade": "C",
+      "duration_ms": 75950,
+      "tests_passed": false,
+      "git_diff_lines": 25,
+      "error_message": null,
+      "started_at": "2026-03-08T00:28:11.679844",
+      "completed_at": "2026-03-08T00:29:27.630740"
+    },
+    {
+      "behavior_id": "BHV-008-error-propagation",
+      "behavior_name": "Bhv 008 Error Propagation",
+      "status": "passed",
+      "score": 91.08823823357447,
+      "grade": "A",
+      "duration_ms": 78914,
+      "tests_passed": true,
+      "git_diff_lines": 104,
+      "error_message": null,
+      "started_at": "2026-03-08T00:29:27.631848",
+      "completed_at": "2026-03-08T00:30:46.546207"
+    }
+  ]
+}

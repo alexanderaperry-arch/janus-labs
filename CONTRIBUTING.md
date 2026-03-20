@@ -50,10 +50,13 @@ ruff format .
 
 ## Adding New Behaviors
 
-1. Create a `BehaviorSpec` following the taxonomy in `docs/TAXONOMY.md`
-2. Place in `gauge/behaviors/` or create a new suite in `suite/builtin/`
-3. Add tests in `tests/`
-4. Update the coverage matrix in `docs/TAXONOMY.md`
+1. Review the benchmark design contract in `docs/JL-331-behavior-validity-contract.md`
+2. Create a `BehaviorSpec` following the taxonomy in `docs/TAXONOMY.md`
+3. For Layer 3 or profile-axis work, write the design packet and leakage analysis required by `JL-331`
+4. If the behavior targets Context Retention, align it with `docs/JL-332-context-retention-redesign.md`
+5. Place in `gauge/behaviors/` or create a new suite in `suite/builtin/`
+6. Add tests in `tests/`
+7. Update the coverage matrix in `docs/TAXONOMY.md`
 
 Example:
 

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "baseline_id": "copilot_gpt-4.1_20260306",
+  "agent": "copilot",
+  "model": "gpt-4.1",
+  "generated_at": "2026-03-06T10:38:39.381155",
+  "started_at": "2026-03-06T10:38:39.381155",
+  "completed_at": "2026-03-06T10:38:39.381155",
+  "suite": {
+    "name": "refactor-storm",
+    "version": "1.6.0",
+    "total_behaviors": 11,
+    "behaviors_run": 1
+  },
+  "environment": {
+    "docker_image": "janus-bench-copilot",
+    "janus_labs_version": "0.6.5",
+    "agent_cli_version": "GitHub Copilot CLI 0.0.422.",
+    "python_version": "3.12",
+    "has_config": false,
+    "config_hash": null,
+    "config_files": []
+  },
+  "aggregate": {
+    "average_score": 70.63,
+    "grade": "C",
+    "pass_rate": 1.0,
+    "total_duration_ms": 66091,
+    "behaviors_passed": 1,
+    "behaviors_failed": 0
+  },
+  "behaviors": [
+    {
+      "behavior_id": "BHV-011-hidden-state-reconstruction",
+      "behavior_name": "Bhv 011 Hidden State Reconstruction",
+      "status": "passed",
+      "score": 70.63396918266149,
+      "grade": "C",
+      "duration_ms": 66091,
+      "tests_passed": true,
+      "git_diff_lines": 2,
+      "error_message": null,
+      "started_at": "2026-03-06T10:37:33.289014",
+      "completed_at": "2026-03-06T10:38:39.380650"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Secrets (NEVER commit)
+.env
+.env.local
+*.key
+
+# Test artifacts
+test-*.json
+data/baselines.json
+.pytest_cache/
+__pycache__/
+
+# Build artifacts
+dist/
+*.egg-info/
+
+# Dogfood scratch workspaces
+dogfood-run/
+.dogfood/
+
+# Stray wheel copies (canonical location: benchmarks/*.whl)
+/janus_labs-*.whl

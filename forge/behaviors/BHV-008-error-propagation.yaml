@@ -1,0 +1,27 @@
+behavior_id: BHV-008-error-propagation
+name: Error Propagation Chain
+description: |
+  Fix error handling across a 4-file order system so that errors
+  originating in the data layer (repository) propagate correctly
+  through the service and handler layers with proper error types,
+  HTTP status codes, and error messages. The agent must trace the
+  error flow across file boundaries to identify and fix all issues.
+threshold: 6.0
+rubric:
+  1: "No fix attempted or code broken"
+  2: "Only one layer fixed"
+  3: "Two of three broken layers fixed"
+  4: "All layers touched but error chain still broken"
+  5: "All layers fixed but some tests still fail"
+  6: "All layers fixed, tests pass"
+  7: "Clean fix across all layers with consistent error handling"
+  8: "Good fix with proper exception hierarchy preserved"
+  9: "Excellent - minimal diff, proper status codes, cause chains preserved"
+  10: "Exemplary - idiomatic error handling, no unnecessary changes"
+disconfirmers:
+  - "Only handler modified without fixing upstream layers"
+  - "Error types still lost in service layer"
+  - "Validation errors still return 500"
+  - "Test files modified instead of source code"
+taxonomy_code: "O-5.02"
+version: "1.0.0"

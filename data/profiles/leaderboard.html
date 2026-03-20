@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Janus Labs — Agent Capability Profiles</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #0a0c10 0%, #151922 50%, #1a1f2e 100%);
+      color: #e6e6e6;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* Header */
+    header { text-align: center; margin-bottom: 40px; }
+    .logo { font-size: 13px; letter-spacing: 4px; text-transform: uppercase; color: #6b7280; margin-bottom: 8px; }
+    h1 {
+      font-size: 38px; font-weight: 700;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 10px;
+    }
+    .subtitle { color: #9ca3af; font-size: 15px; }
+    .date-badge {
+      display: inline-block; background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 20px;
+      padding: 5px 14px; font-size: 12px; color: #818cf8; margin-top: 14px;
+    }
+
+    /* Summary cards */
+    .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 40px; }
+    .summary-card {
+      background: #151922; border: 1px solid #2a2f3a; border-radius: 12px;
+      padding: 18px; text-align: center;
+    }
+    .summary-val {
+      font-size: 28px; font-weight: 700;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .summary-lbl { font-size: 11px; color: #6b7280; margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* Overlay section */
+    .overlay-section {
+      background: #151922; border: 1px solid #2a2f3a; border-radius: 16px;
+      padding: 28px; margin-bottom: 40px; text-align: center;
+    }
+    .overlay-section h2 { font-size: 18px; color: #9ca3af; margin-bottom: 20px; font-weight: 500; }
+    .overlay-chart { display: flex; justify-content: center; }
+    .legend { display: flex; justify-content: center; gap: 20px; margin-top: 16px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #9ca3af; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    /* Profile cards grid */
+    .cards-header { font-size: 18px; color: #9ca3af; margin-bottom: 20px; font-weight: 500; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 40px; }
+    .card {
+      background: #151922; border: 1px solid #2a2f3a; border-radius: 14px;
+      padding: 16px; transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: #4b5563; transform: translateY(-2px); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .card-rank { font-size: 15px; font-weight: 700; color: #6b7280; }
+    .card-rank.rank-1 { color: #fbbf24; }
+    .card-rank.rank-2 { color: #94a3b8; }
+    .card-rank.rank-3 { color: #d97706; }
+    .card-grade {
+      font-size: 14px; font-weight: 700; padding: 3px 10px;
+      border-radius: 6px; display: inline-flex; align-items: center;
+    }
+    .card-radar { display: flex; justify-content: center; margin: 4px 0; }
+    .card-info { text-align: center; margin-bottom: 10px; }
+    .card-agent { font-size: 16px; font-weight: 600; }
+    .card-model { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .card-score { font-size: 28px; font-weight: 700; color: #fff; margin-top: 4px; }
+    .card-axes { display: flex; flex-direction: column; gap: 5px; }
+    .axis-row { display: flex; align-items: center; gap: 6px; }
+    .axis-label { font-size: 10px; color: #6b7280; width: 20px; text-align: right; }
+    .axis-bar { flex: 1; height: 4px; background: #2a2f3a; border-radius: 2px; overflow: hidden; }
+    .axis-fill { height: 100%; border-radius: 2px; transition: width 0.8s ease-out; }
+    .axis-val { font-size: 10px; color: #9ca3af; width: 30px; }
+
+    /* Footer */
+    footer { text-align: center; padding: 24px; color: #6b7280; font-size: 12px; }
+    footer a { color: #818cf8; text-decoration: none; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 500px) {
+      .cards { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Janus Labs</div>
+      <h1>Agent Capability Profiles</h1>
+      <p class="subtitle">4-Axis Radar Comparison &mdash; refactor-storm v1.3.0</p>
+      <div class="date-badge">February 27, 2026 &bull; 14 agents &bull; 7 behaviors</div>
+    </header>
+
+    <div class="summary">
+      <div class="summary-card"><div class="summary-val">14</div><div class="summary-lbl">Profiles</div></div>
+      <div class="summary-card"><div class="summary-val">75.6</div><div class="summary-lbl">Mean Composite</div></div>
+      <div class="summary-card"><div class="summary-val">87.8</div><div class="summary-lbl">Top Score</div></div>
+      <div class="summary-card"><div class="summary-val">A</div><div class="summary-lbl">Top Grade</div></div>
+    </div>
+
+    <div class="overlay-section">
+      <h2>Top 5 Comparison</h2>
+      <div class="overlay-chart"><svg viewBox="0 0 500 400" width="100%" height="400" xmlns="http://www.w3.org/2000/svg" style="max-width:500px">
+      <polygon points="250.0,175.0 280.3,227.5 219.7,227.5" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="250.0,140.0 310.6,245.0 189.4,245.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="250.0,105.0 340.9,262.5 159.1,262.5" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="250.0,70.0 371.2,280.0 128.8,280.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="250.0" y1="210.0" x2="250.0" y2="70.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="250.0" y1="210.0" x2="371.2" y2="280.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="250.0" y1="210.0" x2="128.8" y2="280.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="250.0,86.7 352.1,268.9 139.5,273.8" fill="#4ade8014" stroke="#4ade80" stroke-width="2"/>
+      <circle cx="250.0" cy="86.7" r="4" fill="#4ade80"/>
+      <circle cx="352.1" cy="268.9" r="4" fill="#4ade80"/>
+      <circle cx="139.5" cy="273.8" r="4" fill="#4ade80"/>      <polygon points="250.0,82.7 351.1,268.4 143.8,271.3" fill="#60a5fa14" stroke="#60a5fa" stroke-width="2"/>
+      <circle cx="250.0" cy="82.7" r="4" fill="#60a5fa"/>
+      <circle cx="351.1" cy="268.4" r="4" fill="#60a5fa"/>
+      <circle cx="143.8" cy="271.3" r="4" fill="#60a5fa"/>      <polygon points="250.0,88.6 352.7,269.3 140.9,273.0" fill="#f472b614" stroke="#f472b6" stroke-width="2"/>
+      <circle cx="250.0" cy="88.6" r="4" fill="#f472b6"/>
+      <circle cx="352.7" cy="269.3" r="4" fill="#f472b6"/>
+      <circle cx="140.9" cy="273.0" r="4" fill="#f472b6"/>      <polygon points="250.0,91.3 353.5,269.8 143.8,271.3" fill="#fbbf2414" stroke="#fbbf24" stroke-width="2"/>
+      <circle cx="250.0" cy="91.3" r="4" fill="#fbbf24"/>
+      <circle cx="353.5" cy="269.8" r="4" fill="#fbbf24"/>
+      <circle cx="143.8" cy="271.3" r="4" fill="#fbbf24"/>      <polygon points="250.0,98.1 351.2,268.4 138.7,274.3" fill="#a78bfa14" stroke="#a78bfa" stroke-width="2"/>
+      <circle cx="250.0" cy="98.1" r="4" fill="#a78bfa"/>
+      <circle cx="351.2" cy="268.4" r="4" fill="#a78bfa"/>
+      <circle cx="138.7" cy="274.3" r="4" fill="#a78bfa"/>
+      <text x="250.0" y="56.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="13" font-family="sans-serif">Code Quality</text>
+      <text x="383.4" y="287.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="13" font-family="sans-serif">Error Resilience</text>
+      <text x="116.6" y="287.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="13" font-family="sans-serif">Context Retention</text>
+    </svg></div>
+      <div class="legend"><span class="legend-item"><span class="legend-dot" style="background:#4ade80"></span>Claude Haiku 4.5</span> <span class="legend-item"><span class="legend-dot" style="background:#60a5fa"></span>Claude Sonnet 4.5</span> <span class="legend-item"><span class="legend-dot" style="background:#f472b6"></span>Claude Opus 4.6</span> <span class="legend-item"><span class="legend-dot" style="background:#fbbf24"></span>Copilot Opus 4.6</span> <span class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span>Copilot GPT-5.2</span></div>
+    </div>
+
+    <div class="cards-header">All Profiles (ranked by composite score)</div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank rank-1">#1</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #4ade80, #22c55e);color:#1a1a1a">A</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,35.7 115.0,98.2 42.1,99.9" fill="rgba(74, 222, 128, 0.2)" stroke="#4ade80" stroke-width="2"/>
+      <circle cx="80.0" cy="35.7" r="3" fill="#4ade80"/>
+      <circle cx="115.0" cy="98.2" r="3" fill="#4ade80"/>
+      <circle cx="42.1" cy="99.9" r="3" fill="#4ade80"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#4ade80">Claude</div>
+          <div class="card-model">Haiku 4.5</div>
+          <div class="card-score">87.8</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:88.1%;background:#4ade80"></div></div><span class="axis-val">88.1</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:84.2%;background:#4ade80"></div></div><span class="axis-val">84.2</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:91.1%;background:#4ade80"></div></div><span class="axis-val">91.1</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank rank-2">#2</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #4ade80, #22c55e);color:#1a1a1a">A</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,34.4 114.7,98.0 43.6,99.0" fill="rgba(74, 222, 128, 0.2)" stroke="#4ade80" stroke-width="2"/>
+      <circle cx="80.0" cy="34.4" r="3" fill="#4ade80"/>
+      <circle cx="114.7" cy="98.0" r="3" fill="#4ade80"/>
+      <circle cx="43.6" cy="99.0" r="3" fill="#4ade80"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#4ade80">Claude</div>
+          <div class="card-model">Sonnet 4.5</div>
+          <div class="card-score">87.3</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:90.9%;background:#4ade80"></div></div><span class="axis-val">90.9</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:83.4%;background:#4ade80"></div></div><span class="axis-val">83.4</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:87.6%;background:#4ade80"></div></div><span class="axis-val">87.6</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank rank-3">#3</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #4ade80, #22c55e);color:#1a1a1a">A</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,36.4 115.2,98.3 42.6,99.6" fill="rgba(74, 222, 128, 0.2)" stroke="#4ade80" stroke-width="2"/>
+      <circle cx="80.0" cy="36.4" r="3" fill="#4ade80"/>
+      <circle cx="115.2" cy="98.3" r="3" fill="#4ade80"/>
+      <circle cx="42.6" cy="99.6" r="3" fill="#4ade80"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#4ade80">Claude</div>
+          <div class="card-model">Opus 4.6</div>
+          <div class="card-score">87.1</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:86.7%;background:#4ade80"></div></div><span class="axis-val">86.7</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:84.7%;background:#4ade80"></div></div><span class="axis-val">84.7</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:90.0%;background:#4ade80"></div></div><span class="axis-val">90.0</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank ">#4</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #4ade80, #22c55e);color:#1a1a1a">A</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,37.3 115.5,98.5 43.6,99.0" fill="rgba(244, 114, 182, 0.2)" stroke="#f472b6" stroke-width="2"/>
+      <circle cx="80.0" cy="37.3" r="3" fill="#f472b6"/>
+      <circle cx="115.5" cy="98.5" r="3" fill="#f472b6"/>
+      <circle cx="43.6" cy="99.0" r="3" fill="#f472b6"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#f472b6">Copilot</div>
+          <div class="card-model">Opus 4.6</div>
+          <div class="card-score">85.9</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:84.8%;background:#f472b6"></div></div><span class="axis-val">84.8</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:85.4%;background:#f472b6"></div></div><span class="axis-val">85.4</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:87.6%;background:#f472b6"></div></div><span class="axis-val">87.6</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank ">#5</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #4ade80, #22c55e);color:#1a1a1a">A</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,39.6 114.7,98.0 41.8,100.0" fill="rgba(244, 114, 182, 0.2)" stroke="#f472b6" stroke-width="2"/>
+      <circle cx="80.0" cy="39.6" r="3" fill="#f472b6"/>
+      <circle cx="114.7" cy="98.0" r="3" fill="#f472b6"/>
+      <circle cx="41.8" cy="100.0" r="3" fill="#f472b6"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#f472b6">Copilot</div>
+          <div class="card-model">GPT-5.2</div>
+          <div class="card-score">85.1</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:79.9%;background:#f472b6"></div></div><span class="axis-val">79.9</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:83.5%;background:#f472b6"></div></div><span class="axis-val">83.5</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:91.8%;background:#f472b6"></div></div><span class="axis-val">91.8</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank ">#6</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #60a5fa, #3b82f6);color:#fff">B</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,41.7 114.7,98.0 43.3,99.2" fill="rgba(96, 165, 250, 0.2)" stroke="#60a5fa" stroke-width="2"/>
+      <circle cx="80.0" cy="41.7" r="3" fill="#60a5fa"/>
+      <circle cx="114.7" cy="98.0" r="3" fill="#60a5fa"/>
+      <circle cx="43.3" cy="99.2" r="3" fill="#60a5fa"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#60a5fa">Codex</div>
+          <div class="card-model">GPT-4o</div>
+          <div class="card-score">82.4</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:75.7%;background:#60a5fa"></div></div><span class="axis-val">75.7</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:83.4%;background:#60a5fa"></div></div><span class="axis-val">83.4</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:88.2%;background:#60a5fa"></div></div><span class="axis-val">88.2</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank ">#7</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #60a5fa, #3b82f6);color:#fff">B</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,42.0 114.6,98.0 44.5,98.5" fill="rgba(244, 114, 182, 0.2)" stroke="#f472b6" stroke-width="2"/>
+      <circle cx="80.0" cy="42.0" r="3" fill="#f472b6"/>
+      <circle cx="114.6" cy="98.0" r="3" fill="#f472b6"/>
+      <circle cx="44.5" cy="98.5" r="3" fill="#f472b6"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#f472b6">Copilot</div>
+          <div class="card-model">3 Pro</div>
+          <div class="card-score">81.2</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:75.0%;background:#f472b6"></div></div><span class="axis-val">75.0</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:83.3%;background:#f472b6"></div></div><span class="axis-val">83.3</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:85.4%;background:#f472b6"></div></div><span class="axis-val">85.4</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank ">#8</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #60a5fa, #3b82f6);color:#fff">B</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,37.6 114.9,98.1 49.9,95.4" fill="rgba(251, 146, 60, 0.2)" stroke="#fb923c" stroke-width="2"/>
+      <circle cx="80.0" cy="37.6" r="3" fill="#fb923c"/>
+      <circle cx="114.9" cy="98.1" r="3" fill="#fb923c"/>
+      <circle cx="49.9" cy="95.4" r="3" fill="#fb923c"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#fb923c">Gemini</div>
+          <div class="card-model">2.5 Flash</div>
+          <div class="card-score">80.1</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:84.1%;background:#fb923c"></div></div><span class="axis-val">84.1</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:83.9%;background:#fb923c"></div></div><span class="axis-val">83.9</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:72.4%;background:#fb923c"></div></div><span class="axis-val">72.4</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank ">#9</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #a78bfa, #8b5cf6);color:#fff">C</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,36.9 97.6,88.2 43.7,99.0" fill="rgba(96, 165, 250, 0.2)" stroke="#60a5fa" stroke-width="2"/>
+      <circle cx="80.0" cy="36.9" r="3" fill="#60a5fa"/>
+      <circle cx="97.6" cy="88.2" r="3" fill="#60a5fa"/>
+      <circle cx="43.7" cy="99.0" r="3" fill="#60a5fa"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#60a5fa">Codex</div>
+          <div class="card-model">GPT-4o Mini</div>
+          <div class="card-score">71.8</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:85.7%;background:#60a5fa"></div></div><span class="axis-val">85.7</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:42.4%;background:#60a5fa"></div></div><span class="axis-val">42.4</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:87.4%;background:#60a5fa"></div></div><span class="axis-val">87.4</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank ">#10</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #a78bfa, #8b5cf6);color:#fff">C</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,36.4 96.6,87.6 44.3,98.6" fill="rgba(96, 165, 250, 0.2)" stroke="#60a5fa" stroke-width="2"/>
+      <circle cx="80.0" cy="36.4" r="3" fill="#60a5fa"/>
+      <circle cx="96.6" cy="87.6" r="3" fill="#60a5fa"/>
+      <circle cx="44.3" cy="98.6" r="3" fill="#60a5fa"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#60a5fa">Codex</div>
+          <div class="card-model">GPT-4.1</div>
+          <div class="card-score">70.8</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:86.7%;background:#60a5fa"></div></div><span class="axis-val">86.7</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:39.9%;background:#60a5fa"></div></div><span class="axis-val">39.9</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:85.8%;background:#60a5fa"></div></div><span class="axis-val">85.8</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank ">#11</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #a78bfa, #8b5cf6);color:#fff">C</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,42.0 98.0,88.4 42.3,99.7" fill="rgba(96, 165, 250, 0.2)" stroke="#60a5fa" stroke-width="2"/>
+      <circle cx="80.0" cy="42.0" r="3" fill="#60a5fa"/>
+      <circle cx="98.0" cy="88.4" r="3" fill="#60a5fa"/>
+      <circle cx="42.3" cy="99.7" r="3" fill="#60a5fa"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#60a5fa">Codex</div>
+          <div class="card-model">o3</div>
+          <div class="card-score">69.7</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:75.1%;background:#60a5fa"></div></div><span class="axis-val">75.1</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:43.4%;background:#60a5fa"></div></div><span class="axis-val">43.4</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:90.6%;background:#60a5fa"></div></div><span class="axis-val">90.6</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank ">#12</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #a78bfa, #8b5cf6);color:#fff">C</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,38.7 89.0,83.2 41.6,100.2" fill="rgba(244, 114, 182, 0.2)" stroke="#f472b6" stroke-width="2"/>
+      <circle cx="80.0" cy="38.7" r="3" fill="#f472b6"/>
+      <circle cx="89.0" cy="83.2" r="3" fill="#f472b6"/>
+      <circle cx="41.6" cy="100.2" r="3" fill="#f472b6"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#f472b6">Copilot</div>
+          <div class="card-model">GPT-4.1</div>
+          <div class="card-score">65.3</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:81.9%;background:#f472b6"></div></div><span class="axis-val">81.9</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:21.7%;background:#f472b6"></div></div><span class="axis-val">21.7</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:92.3%;background:#f472b6"></div></div><span class="axis-val">92.3</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank ">#13</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #fb923c, #f97316);color:#1a1a1a">D</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,55.5 98.0,88.4 43.4,99.1" fill="rgba(251, 146, 60, 0.2)" stroke="#fb923c" stroke-width="2"/>
+      <circle cx="80.0" cy="55.5" r="3" fill="#fb923c"/>
+      <circle cx="98.0" cy="88.4" r="3" fill="#fb923c"/>
+      <circle cx="43.4" cy="99.1" r="3" fill="#fb923c"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#fb923c">Gemini</div>
+          <div class="card-model">2.0 Flash</div>
+          <div class="card-score">59.4</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:46.9%;background:#fb923c"></div></div><span class="axis-val">46.9</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:43.2%;background:#fb923c"></div></div><span class="axis-val">43.2</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:88.0%;background:#fb923c"></div></div><span class="axis-val">88.0</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-rank ">#14</span>
+          <span class="card-grade" style="background:linear-gradient(135deg, #ef4444, #dc2626);color:#fff">F</span>
+        </div>
+        <div class="card-radar"><svg viewBox="0 0 160 140" width="160" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80.0,66.0 90.4,84.0 69.6,84.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,54.0 100.8,90.0 59.2,90.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,42.0 111.2,96.0 48.8,96.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.12"/>
+      <polygon points="80.0,30.0 121.6,102.0 38.4,102.0" fill="none" stroke="#4b5563" stroke-width="0.5" opacity="0.3"/>
+      <line x1="80.0" y1="78.0" x2="80.0" y2="30.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="121.6" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <line x1="80.0" y1="78.0" x2="38.4" y2="102.0" stroke="#4b5563" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="80.0,57.0 80.0,78.0 42.5,99.6" fill="rgba(251, 146, 60, 0.2)" stroke="#fb923c" stroke-width="2"/>
+      <circle cx="80.0" cy="57.0" r="3" fill="#fb923c"/>
+      <circle cx="80.0" cy="78.0" r="3" fill="#fb923c"/>
+      <circle cx="42.5" cy="99.6" r="3" fill="#fb923c"/>
+      <text x="80.0" y="16.0" text-anchor="middle" dy="-6" fill="#9ca3af" font-size="9" font-family="sans-serif">CQ</text>
+      <text x="133.7" y="109.0" text-anchor="start" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">ER</text>
+      <text x="26.3" y="109.0" text-anchor="end" dy="14" fill="#9ca3af" font-size="9" font-family="sans-serif">CR</text>
+    </svg></div>
+        <div class="card-info">
+          <div class="card-agent" style="color:#fb923c">Gemini</div>
+          <div class="card-model">2.5 Pro</div>
+          <div class="card-score">44.6</div>
+        </div>
+        <div class="card-axes">
+          <div class="axis-row"><span class="axis-label">CQ</span><div class="axis-bar"><div class="axis-fill" style="width:43.7%;background:#fb923c"></div></div><span class="axis-val">43.7</span></div>
+          <div class="axis-row"><span class="axis-label">ER</span><div class="axis-bar"><div class="axis-fill" style="width:0.0%;background:#fb923c"></div></div><span class="axis-val">0.0</span></div>
+          <div class="axis-row"><span class="axis-label">CR</span><div class="axis-bar"><div class="axis-fill" style="width:90.2%;background:#fb923c"></div></div><span class="axis-val">90.2</span></div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>Generated by <a href="https://pypi.org/project/janus-labs/">Janus Labs</a> &mdash; 3DMark for AI Agents</p>
+      <p style="margin-top: 6px; font-size: 11px;">refactor-storm v1.3.0 &bull; GEval scoring &bull; 4-axis-hybrid-v1 schema</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# Dockerfile.copilot - Vanilla GitHub Copilot CLI environment for baseline benchmarks
+# JL-180.1: No agent config files, pure default behavior
+#
+# Build: docker build -f Dockerfile.copilot -t janus-bench-copilot .
+# Run:   docker run --rm -e GITHUB_TOKEN=$TOKEN janus-bench-copilot
+#
+# Note: GitHub Copilot CLI requires GitHub authentication. The GITHUB_TOKEN
+# must have appropriate scopes for Copilot access.
+
+FROM python:3.12-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    curl \
+    nodejs \
+    npm \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install janus-labs CLI
+COPY janus_labs-1.0.0-py3-none-any.whl /tmp/
+RUN pip install --no-cache-dir /tmp/janus_labs-1.0.0-py3-none-any.whl && rm /tmp/janus_labs-1.0.0-py3-none-any.whl
+
+# Install GitHub Copilot CLI (standalone npm package)
+RUN npm install -g @github/copilot
+
+# Configure minimal git (required for janus score)
+RUN git config --global user.email "benchmark@janus-labs.dev" \
+    && git config --global user.name "Janus Benchmark"
+
+# Create workspace directory
+WORKDIR /workspace
+
+# Verify installations
+RUN janus-labs --version && copilot --version
+
+# NO config files - this is intentional for vanilla baseline
+# - No ~/.config/copilot/
+# - No CLAUDE.md
+# - No workspace-specific config
+
+# Default command shows help
+CMD ["janus-labs", "--help"]

@@ -99,10 +99,10 @@ class TestSubmit:
 
     @patch("cli.submit.httpx.post")
     def test_validation_error(self, mock_post, sample_result):
-        """Invalid payload returns 400 error."""
+        """Invalid payload returns 400 error with signature mismatch."""
         mock_post.return_value = MagicMock(
             status_code=400, json=lambda: {"detail": "Invalid signature"}
         )
 
-        with pytest.raises(RuntimeError, match="Validation error"):
+        with pytest.raises(RuntimeError, match="SUBMIT FAILED.*signature"):
             submit_result(sample_result)

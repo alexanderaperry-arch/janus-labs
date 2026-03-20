@@ -1,0 +1,40 @@
+# Dockerfile.codex - Vanilla OpenAI Codex CLI environment for baseline benchmarks
+# JL-180.1: No agent config files, pure default behavior
+#
+# Build: docker build -f Dockerfile.codex -t janus-bench-codex .
+# Run:   docker run --rm -e OPENAI_API_KEY=$KEY janus-bench-codex
+
+FROM python:3.12-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    curl \
+    nodejs \
+    npm \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install janus-labs CLI
+COPY janus_labs-1.0.0-py3-none-any.whl /tmp/
+RUN pip install --no-cache-dir /tmp/janus_labs-1.0.0-py3-none-any.whl && rm /tmp/janus_labs-1.0.0-py3-none-any.whl
+
+# Install OpenAI Codex CLI
+RUN npm install -g @openai/codex
+
+# Configure minimal git (required for janus score)
+RUN git config --global user.email "benchmark@janus-labs.dev" \
+    && git config --global user.name "Janus Benchmark"
+
+# Create workspace directory
+WORKDIR /workspace
+
+# Verify installations
+RUN janus-labs --version && codex --version
+
+# NO config files - this is intentional for vanilla baseline
+# - No ~/.codex/config.toml
+# - No CLAUDE.md
+# - No .codex/ directory
+
+# Default command shows help
+CMD ["janus-labs", "--help"]

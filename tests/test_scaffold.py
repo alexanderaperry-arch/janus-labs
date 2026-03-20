@@ -6,8 +6,10 @@ from pathlib import Path
 import tempfile
 
 from scaffold.workspace import init_workspace, load_task_metadata, TaskMetadata
+import scaffold.workspace as workspace_module
 from forge.behavior import BehaviorSpec
 from suite.definition import BenchmarkSuite
+from suite.builtin.refactor_storm import REFACTOR_STORM
 
 
 @pytest.fixture
@@ -30,6 +32,12 @@ def sample_suite() -> BenchmarkSuite:
         ],
         rollouts_per_behavior=1,
     )
+
+
+@pytest.fixture(autouse=True)
+def skip_venv_setup(monkeypatch):
+    """Keep unit tests fast/deterministic by stubbing workspace venv setup."""
+    monkeypatch.setattr(workspace_module, "_setup_venv", lambda _target_dir: None)
 
 
 class TestWorkspaceInit:
@@ -66,6 +74,32 @@ class TestWorkspaceInit:
             content = readme.read_text()
             assert "BHV-TEST-001" in content
             assert "Test Behavior" in content
+
+    def test_gitignore_includes_janus_artifacts(self, sample_suite: BenchmarkSuite):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            target = Path(tmpdir) / "workspace"
+            behavior = sample_suite.behaviors[0]
+
+            init_workspace(target, sample_suite, behavior)
+
+            content = (target / ".gitignore").read_text()
+            assert ".venv/" in content
+            assert "result.json" in content
+            assert "*.bundle.json" in content
+
+    def test_reference_dir_is_not_copied_to_workspace(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            target = Path(tmpdir) / "workspace"
+            behavior = next(
+                spec
+                for spec in REFACTOR_STORM.behaviors
+                if spec.behavior_id == "BHV-011-hidden-state-reconstruction"
+            )
+
+            init_workspace(target, REFACTOR_STORM, behavior)
+
+            assert (target / "src" / "normalizer.py").exists()
+            assert not (target / ".reference").exists()
 
 
 class TestTaskMetadata:

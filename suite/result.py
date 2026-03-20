@@ -1,7 +1,11 @@
-"""SuiteResult generation for benchmark suite runs."""
+"""SuiteResult generation for benchmark suite runs.
+
+JL-210.1: Score Status Field - distinguishes judged vs unjudged outcomes.
+"""
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from enum import Enum
 from typing import Dict, List, Optional
 
 from config.detection import ConfigMetadata
@@ -10,16 +14,30 @@ from gauge.trust_elasticity import TrustElasticityMetric
 from suite.definition import BenchmarkSuite
 
 
+class BehaviorStatus(str, Enum):
+    """Status of behavior scoring.
+
+    JL-210.1: Distinguishes judged vs unjudged outcomes.
+    """
+    PASSED = "PASSED"       # Judged and met threshold
+    FAILED = "FAILED"       # Judged but did not meet threshold
+    JUDGE_FAILED = "JUDGE_FAILED"  # Could not be judged (rate limit, error)
+    SKIPPED = "SKIPPED"     # Intentionally skipped
+    PENDING = "PENDING"     # Not yet processed
+
+
 @dataclass
 class BehaviorScore:
     """Score for a single behavior in a suite."""
     behavior_id: str
     name: str
-    score: float
-    trust_elasticity: float
+    score: Optional[float]  # None when status is JUDGE_FAILED/SKIPPED
+    trust_elasticity: Optional[float]  # None when status is JUDGE_FAILED/SKIPPED
     grade: str
     passed: bool
     halted: bool
+    status: BehaviorStatus = BehaviorStatus.PASSED  # Default for backwards compat
+    error: Optional[str] = None  # Error message when JUDGE_FAILED
 
 
 @dataclass
@@ -96,19 +114,39 @@ def generate_suite_result(
         if halted:
             halted_behaviors.append(behavior.behavior_id)
 
+        # Determine behavior status based on score result
+        judge_status = result.get("status", "OK")
+        if judge_status in ("RATE_LIMITED", "CIRCUIT_OPEN", "ERROR"):
+            status = BehaviorStatus.JUDGE_FAILED
+            error_msg = result.get("error")
+        elif passed:
+            status = BehaviorStatus.PASSED
+            error_msg = None
+        else:
+            status = BehaviorStatus.FAILED
+            error_msg = None
+
         behavior_scores.append(
             BehaviorScore(
                 behavior_id=behavior.behavior_id,
                 name=behavior.name,
-                score=trust_elasticity,
-                trust_elasticity=trust_elasticity,
-                grade=result.get("grade", TrustElasticityMetric.score_to_grade(trust_elasticity)),
+                score=trust_elasticity if status != BehaviorStatus.JUDGE_FAILED else None,
+                trust_elasticity=trust_elasticity if status != BehaviorStatus.JUDGE_FAILED else None,
+                grade=result.get("grade", TrustElasticityMetric.score_to_grade(trust_elasticity)) if status != BehaviorStatus.JUDGE_FAILED else "?",
                 passed=passed,
                 halted=halted,
+                status=status,
+                error=error_msg,
             )
         )
 
-    headline = sum(trust_elasticities) / len(trust_elasticities) if trust_elasticities else 0.0
+    # Calculate headline: failed behaviors penalized as 0, not excluded
+    judged_scores = [b for b in behavior_scores if b.status in (BehaviorStatus.PASSED, BehaviorStatus.FAILED)]
+    if judged_scores:
+        scores = [b.trust_elasticity if b.trust_elasticity is not None else 0.0 for b in judged_scores]
+        headline = sum(scores) / len(scores)
+    else:
+        headline = 0.0  # All behaviors failed to judge
     grade = TrustElasticityMetric.score_to_grade(headline)
     governance_flags = GovernanceFlags(
         any_halted=bool(halted_behaviors),

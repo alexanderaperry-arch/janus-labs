@@ -1,6 +1,8 @@
 """Tests for CLI commands."""
 
-from cli.main import cmd_compare, cmd_export, cmd_run
+import json
+
+from cli.main import cmd_compare, cmd_export, cmd_run, cmd_status
 from suite.export.json_export import export_json
 from suite.result import BehaviorScore, GovernanceFlags, SuiteResult
 
@@ -10,6 +12,9 @@ def test_cli_run(tmp_path, capsys):
         suite = "refactor-storm"
         output = str(tmp_path / "suite.json")
         format = "json"
+        judge = False  # Don't use local LLM
+        mock = True  # Use mock mode for fast testing (JL-174.5)
+        model = "gpt-4o"  # Default, unused in mock mode
 
     exit_code = cmd_run(Args())
     assert exit_code == 0
@@ -134,3 +139,25 @@ def test_cli_export(tmp_path):
     exit_code = cmd_export(Args())
     assert exit_code == 0
     assert (tmp_path / "result.html").exists()
+
+
+def test_cli_status_uses_initialized_at(tmp_path, capsys):
+    task_file = tmp_path / ".janus-task.json"
+    task_file.write_text(
+        json.dumps(
+            {
+                "suite_id": "refactor-storm",
+                "behavior_id": "BHV-009-cross-module-extract",
+                "initialized_at": "2026-03-06T02:48:54.935332+00:00",
+            }
+        )
+    )
+
+    class Args:
+        workspace = str(tmp_path)
+
+    exit_code = cmd_status(Args())
+
+    assert exit_code == 0
+    captured = capsys.readouterr()
+    assert "2026-03-06T02:48:54.935332+00:00" in captured.out

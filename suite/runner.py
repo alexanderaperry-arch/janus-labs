@@ -40,9 +40,9 @@ def _coerce_score(value: float) -> tuple[float, float]:
 def _extract_score(output: dict) -> tuple[float, float]:
     if not isinstance(output, dict):
         return 0.0, 0.0
-    if "trust_elasticity" in output:
+    if output.get("trust_elasticity") is not None:
         return _coerce_score(float(output["trust_elasticity"]))
-    if "score" in output:
+    if output.get("score") is not None:
         return _coerce_score(float(output["score"]))
     return 0.0, 0.0
 

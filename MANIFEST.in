@@ -1,0 +1,18 @@
+# Include behavior specifications
+recursive-include forge/behaviors *.yaml
+
+# Include scaffold templates (only source and test .py files + .gitignore)
+recursive-include scaffold/templates *.py .gitignore
+
+# Include documentation
+include README.md
+include LICENSE
+
+# Exclude test artifacts and caches
+global-exclude __pycache__
+global-exclude *.pyc
+global-exclude *.pyo
+global-exclude .git
+prune */.pytest_cache
+prune scaffold/templates/*/.pytest_cache
+prune scaffold/workspaces/*/.pytest_cache

@@ -1,8 +1,15 @@
 """Tests for config detection module."""
 
+import os
 from pathlib import Path
+from unittest.mock import patch
 
-from config.detection import INSTRUCTION_PATTERNS, detect_config
+from config.detection import (
+    INSTRUCTION_PATTERNS,
+    detect_config,
+    detect_execution_context,
+    ExecutionContext,
+)
 
 
 class TestConfigDetection:
@@ -75,3 +82,94 @@ class TestConfigDetection:
 
         result = detect_config(tmp_path)
         assert result.config_files == ["AGENTS.md", "CLAUDE.md", "GEMINI.md"]
+
+
+class TestExecutionContextDetection:
+    """Test suite for execution context detection."""
+
+    def test_explicit_overrides_take_precedence(self, tmp_path: Path) -> None:
+        """Explicit agent/model overrides should skip detection."""
+        result = detect_execution_context(
+            workspace_path=tmp_path,
+            agent_override="custom-agent",
+            model_override="custom-model",
+        )
+        assert result.agent == "custom-agent"
+        assert result.model == "custom-model"
+        assert result.detected is False
+
+    def test_claude_code_env_detection(self, tmp_path: Path) -> None:
+        """CLAUDE_CODE_VERSION env var should detect claude-code agent."""
+        with patch.dict(os.environ, {"CLAUDE_CODE_VERSION": "1.0.0"}, clear=False):
+            result = detect_execution_context(workspace_path=tmp_path)
+            assert result.agent == "claude-code"
+            assert result.interface == "cli-native"
+            assert result.detected is True
+
+    def test_vscode_ide_detection(self, tmp_path: Path) -> None:
+        """VSCODE_PID env var should detect VS Code IDE."""
+        with patch.dict(os.environ, {"VSCODE_PID": "12345"}, clear=False):
+            result = detect_execution_context(workspace_path=tmp_path)
+            assert result.ide == "vscode"
+            assert result.interface == "ide-extension"
+
+    def test_copilot_detection_in_vscode(self, tmp_path: Path) -> None:
+        """VS Code without other markers should default to github-copilot."""
+        # Clear potential conflicting env vars
+        env_patch = {"VSCODE_PID": "12345"}
+        vars_to_remove = ["CLAUDE_CODE_VERSION", "CODEX_CLI_VERSION", "GEMINI_CLI"]
+        with patch.dict(os.environ, env_patch, clear=False):
+            for var in vars_to_remove:
+                os.environ.pop(var, None)
+            result = detect_execution_context(workspace_path=tmp_path)
+            assert result.agent == "github-copilot"
+            assert result.ide == "vscode"
+
+    def test_config_file_fallback_claude(self, tmp_path: Path) -> None:
+        """CLAUDE.md should trigger claude-code agent detection."""
+        (tmp_path / "CLAUDE.md").write_text("# Instructions", encoding="utf-8")
+        # Clear env vars that might interfere
+        with patch.dict(os.environ, {}, clear=False):
+            for var in ["CLAUDE_CODE_VERSION", "VSCODE_PID", "CODEX_CLI_VERSION", "GEMINI_CLI"]:
+                os.environ.pop(var, None)
+            result = detect_execution_context(workspace_path=tmp_path)
+            assert result.agent == "claude-code"
+            assert result.model == "opus-4.5"
+            assert result.detected is True
+
+    def test_config_file_fallback_copilot(self, tmp_path: Path) -> None:
+        """copilot-instructions.md should trigger github-copilot detection."""
+        (tmp_path / ".github").mkdir()
+        (tmp_path / ".github/copilot-instructions.md").write_text("# Instructions", encoding="utf-8")
+        with patch.dict(os.environ, {}, clear=False):
+            for var in ["CLAUDE_CODE_VERSION", "VSCODE_PID", "CODEX_CLI_VERSION", "GEMINI_CLI"]:
+                os.environ.pop(var, None)
+            result = detect_execution_context(workspace_path=tmp_path)
+            assert result.agent == "github-copilot"
+            assert result.model == "gpt-5.2"
+
+    def test_manual_fallback_no_detection(self, tmp_path: Path) -> None:
+        """No config files or env vars should fall back to manual."""
+        with patch.dict(os.environ, {}, clear=False):
+            for var in ["CLAUDE_CODE_VERSION", "VSCODE_PID", "CODEX_CLI_VERSION", "GEMINI_CLI", "JETBRAINS_IDE", "CURSOR_TRACE"]:
+                os.environ.pop(var, None)
+            result = detect_execution_context(workspace_path=tmp_path)
+            assert result.agent == "manual"
+            assert result.model == "unknown"
+            assert result.interface == "terminal"
+            assert result.detected is True
+
+    def test_execution_context_dataclass(self) -> None:
+        """ExecutionContext dataclass should have all expected fields."""
+        ctx = ExecutionContext(
+            agent="test-agent",
+            model="test-model",
+            interface="cli-native",
+            ide="vscode",
+            detected=False,
+        )
+        assert ctx.agent == "test-agent"
+        assert ctx.model == "test-model"
+        assert ctx.interface == "cli-native"
+        assert ctx.ide == "vscode"
+        assert ctx.detected is False
