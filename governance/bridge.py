@@ -2,19 +2,13 @@
 
 from dataclasses import dataclass
 from enum import Enum
-from pathlib import Path
-import sys
 from typing import List, Optional
 
-# Try to import from mcp-janus (full installation)
+# Try to import from full Janus Protocol installation
 # Fall back to stubs for standalone operation
 try:
-    MCP_JANUS_PATH = Path(__file__).resolve().parents[2] / "mcp-janus"
-    if MCP_JANUS_PATH.exists() and str(MCP_JANUS_PATH) not in sys.path:
-        sys.path.insert(0, str(MCP_JANUS_PATH))
     from tools import foundation_check, handle_escalation, infer_confidence  # noqa: E402
 except ImportError:
-    # Standalone mode - use stubs
     from janus_types import foundation_check, handle_escalation, infer_confidence  # noqa: E402
 
 

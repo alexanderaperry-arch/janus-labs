@@ -1,16 +1,10 @@
 """Persistence of governance decisions to Janus memory tiers."""
 
 from datetime import datetime, timezone
-from pathlib import Path
-import sys
 from typing import List, Optional
 
 
-# Try mcp-janus memory module, fallback to local stubs for standalone operation
-MCP_JANUS_PATH = Path(__file__).resolve().parents[2] / "mcp-janus"
-if MCP_JANUS_PATH.exists() and str(MCP_JANUS_PATH) not in sys.path:
-    sys.path.insert(0, str(MCP_JANUS_PATH))
-
+# Try full Janus Protocol memory module, fallback to local stubs for standalone operation
 try:
     from memory import read_tier, write_tier  # noqa: E402
 except ImportError:

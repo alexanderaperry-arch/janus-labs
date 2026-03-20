@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 """Simulate front-end benchmark report output."""
 
-import sys
 import random
-
-sys.path.insert(0, 'apps/janus-labs')
-sys.path.insert(0, 'apps/mcp-janus')
 
 from forge.behavior import BehaviorSpec
 from gauge.report import generate_benchmark_report, GovernanceFlags
