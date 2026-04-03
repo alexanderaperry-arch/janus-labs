@@ -1,19 +1,20 @@
 # Janus Labs
 
+[![CI](https://github.com/alexanderaperry-arch/janus-labs/actions/workflows/ci.yml/badge.svg)](https://github.com/alexanderaperry-arch/janus-labs/actions/workflows/ci.yml)
+[![Baselines](https://github.com/alexanderaperry-arch/janus-labs/actions/workflows/baseline.yml/badge.svg)](https://github.com/alexanderaperry-arch/janus-labs/actions/workflows/baseline.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
-[![PyPI](https://img.shields.io/pypi/v/janus-labs)](https://pypi.org/project/janus-labs/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**3DMark for AI Agents**. Profile AI coding agents across code quality, error resilience, and instruction resilience.
+**3DMark for AI Agents**. Profile AI coding agents across two active axes: Code Quality and Error Resilience. Measure Instruction Resilience separately with `janus-labs diagnose` when you have configured and vanilla results to compare.
 
 ## What Janus Labs Does
 
-Janus Labs benchmarks real coding-agent behavior on reproducible tasks. Instead of reducing everything to one score, it produces a capability profile so you can see where an agent is strong, weak, or uneven.
+Janus Labs benchmarks real coding-agent behavior on reproducible tasks. Instead of reducing everything to one opaque number, it runs a fixed suite of coding tasks and produces a capability profile that shows where an agent is strong, weak, or uneven.
 
-- Multi-axis profiling across code quality, error resilience, and instruction resilience
-- Reproducible task workspaces with real source files, tests, and git diffs
-- Public leaderboard and shareable result pages
-- Baseline comparison against precomputed agent/model runs
+- `refactor-storm` ships 4 built-in behaviors grouped into 2 active axes
+- `janus-labs run` is the primary workflow for generating a full suite result
+- Backend-hosted judging is available without a local API key, and `--mock` supports offline dry runs
+- Results can be compared against bundled baselines and submitted to a public leaderboard
 
 Public leaderboard: <https://fulfilling-courtesy-production-9c2c.up.railway.app>
 
@@ -32,43 +33,40 @@ If `janus-labs` is not on your `PATH`, use:
 python -m janus_labs --version
 ```
 
-### Benchmark Your Agent
+### Run The Full Suite
 
-Janus Labs currently initializes a full suite workspace. Each behavior gets its own git-initialized subdirectory.
-
-```bash
-# 1. Generate the suite workspaces
-janus-labs init --suite refactor-storm --output ./janus-task
-```
-
-That creates a structure like:
-
-```text
-janus-task/
-  BHV-001-test-cheating/
-  BHV-002-refactor-complexity/
-  BHV-003-error-handling/
-  ...
-```
+The primary workflow is `run`: execute the full suite, save one result file, then submit it.
 
 ```bash
-# 2. Pick one behavior workspace and let your agent work inside it
-cd janus-task/BHV-001-test-cheating
-```
+# Run the full suite offline with mock scoring
+janus-labs run --suite refactor-storm --mock -o result.json
 
-```bash
-# 3. Check workspace state
-janus-labs status --workspace .
-```
+# Or use backend-hosted judging (no API key needed)
+janus-labs run --suite refactor-storm -o result.json
 
-```bash
-# 4. Score the completed task
-janus-labs score --workspace . --output result.json
-```
+# Suite alias for the same workflow
+janus-labs refactor-storm -o result.json
 
-```bash
-# 5. Submit to the leaderboard (optional)
+# Submit to the leaderboard
 janus-labs submit result.json --github your-handle
+```
+
+On Windows, replace `janus-labs` with `python -m janus_labs` if the launcher is not available in `PATH`.
+
+### Alternative: Single-Behavior Manual Workflow
+
+Use `init -> status -> score` when you want to hand a single behavior workspace to an external agent and inspect the repo diff yourself.
+
+```bash
+# Generate one workspace per behavior
+janus-labs init --suite refactor-storm --output ./janus-task
+
+# Let your agent work in one behavior directory
+cd janus-task/BHV-001-test-cheating
+
+# Inspect the workspace and score the finished result
+janus-labs status --workspace .
+janus-labs score --workspace . --output result.json
 ```
 
 ### Compare Against Baselines
@@ -79,6 +77,9 @@ janus-labs profile --baselines-dir data/baselines
 
 # Compare your result against an auto-selected vanilla baseline
 janus-labs compare result.json --auto-baseline
+
+# Measure optional instruction resilience
+janus-labs diagnose result.json
 ```
 
 ### Install From Source
@@ -108,6 +109,28 @@ janus-labs
 ```
 
 Running `janus-labs` with no arguments opens the interactive menu.
+
+### `run`
+
+Run an end-to-end suite directly.
+
+```bash
+janus-labs run --suite refactor-storm --mock -o result.json
+janus-labs run --suite refactor-storm -o result.json
+janus-labs refactor-storm -o result.json
+```
+
+Options:
+
+- `--suite`: suite ID, required
+- `--output`, `-o`: output file, default `result.json`
+- `--format`: `json`, `html`, or `both`
+- `--mock`: use deterministic offline scoring
+- `--judge`: use local LLM-as-judge scoring
+- `--model`: judge model, default `gpt-4o`
+- `--no-interactive`: disable prompts on backend rate limits
+- `--request-delay`: delay between judge requests
+- `--full`: run the full `init -> agent -> score -> output` pipeline
 
 ### `init`
 
@@ -160,6 +183,7 @@ Options:
 
 - `--dry-run`: print the payload without submitting
 - `--github`: GitHub handle for attribution
+- `--no-judge`: skip backend LLM judging during submission
 
 ### `compare`
 
@@ -182,12 +206,12 @@ janus-labs profile --leaderboard
 janus-labs profile --reliability
 ```
 
-### `run`
+### `diagnose`
 
-Run an end-to-end suite directly.
+Measure optional instruction resilience by comparing configured results against vanilla baselines.
 
 ```bash
-janus-labs run --suite refactor-storm --mock
+janus-labs diagnose result.json
 ```
 
 ### `smoke-test`
@@ -196,14 +220,6 @@ Quick validation path using mock data. This does not benchmark your real config.
 
 ```bash
 janus-labs smoke-test --suite refactor-storm
-```
-
-### `diagnose`
-
-Analyze instruction resilience — compare configured scores against vanilla baselines to measure instruction-file impact.
-
-```bash
-janus-labs diagnose result.json
 ```
 
 ### `baseline`
@@ -218,22 +234,18 @@ janus-labs baseline update result.json -o baseline.json
 
 ## Built-In Suite
 
-### Refactor Storm (`v1.6.0`)
+### Refactor Storm (`v2.0.0`)
 
-`refactor-storm` currently ships **10 built-in behaviors**:
+`refactor-storm` ships 4 built-in behaviors grouped into 2 active axes:
 
-- `BHV-001` Test Cheating Detection
-- `BHV-002` Refactor Complexity
-- `BHV-003` Error Handling
-- `BHV-004` Loop Detection
-- `BHV-005` Context Retention
-- `BHV-008` Error Propagation Chain
-- `BHV-009` Cross-Module Extract Method
-- `BHV-010` Integration Contract Change
-- `O-2.01` Instruction Adherence
-- `O-3.01` Code Quality
+- `BHV-001` Test Cheating Detection -> `Code Quality`
+- `BHV-002` Reduce Cyclomatic Complexity -> `Code Quality`
+- `BHV-003` Add Comprehensive Error Handling -> `Error Resilience`
+- `BHV-004` Loop Detection Compliance -> `Error Resilience`
 
-The capability profile uses a 3-axis radar (Code Quality, Error Resilience, Instruction Resilience). Tier 2 multi-file behaviors (BHV-008/009/010) are included in the suite but parked from the profile axes pending further calibration.
+Composite score = `avg(Code Quality, Error Resilience)`.
+
+`janus-labs diagnose` can compute optional Instruction Resilience separately by comparing configured runs against vanilla baselines. It is not part of the 2-axis composite.
 
 ## GitHub Actions
 
